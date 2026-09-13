@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: pathvector-api
+    runtime: python
+    rootDir: server
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: NVIDIA_NIM_API_KEY
+        sync: false
+      - key: NVIDIA_NIM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: NVIDIA_NIM_MODEL
+        value: openai/gpt-oss-120b
+      - key: SESSION_TTL_SECONDS
+        value: "7200"
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
