@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
 import { AmbientNetworkCanvas } from '../topology/AmbientNetworkCanvas';
@@ -70,9 +69,9 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.85 }}
             className="mt-8 flex flex-wrap items-center gap-3"
           >
-            <Link to="/login">
-              <Button sheen>Start free trial</Button>
-            </Link>
+            <Button sheen aria-disabled="true" title="Coming soon">
+              Start free trial
+            </Button>
             <a href="#features" className="group flex items-center gap-1.5 rounded-btn border border-transparent px-4 py-2 text-sm text-text-default transition-colors hover:text-text-bright">
               Watch it work
               <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />

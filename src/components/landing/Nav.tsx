@@ -5,7 +5,10 @@ import { Logomark } from '../icons/Logomark';
 import { Button } from '../primitives/Button';
 import { cn } from '../../lib/cn';
 
-const links = ['Platform', 'How it works', 'Pricing'];
+const links = [
+  { label: 'Platform', href: '#features' },
+  { label: 'How it works', href: '#how-it-works' },
+];
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -33,22 +36,20 @@ export function Nav() {
 
       <div className="hidden items-center gap-8 md:flex">
         {links.map((l) => (
-          <a key={l} href="#" className="group relative text-sm text-text-muted transition-colors hover:text-text-bright">
-            {l}
+          <a key={l.label} href={l.href} className="group relative text-sm text-text-muted transition-colors hover:text-text-bright">
+            {l.label}
             <span className="absolute -bottom-1 left-0 h-px w-0 bg-blue transition-all duration-200 group-hover:w-full" />
           </a>
         ))}
       </div>
 
       <div className="flex items-center gap-3">
-        <Link to="/login" className="hidden text-sm text-text-muted transition-colors hover:text-text-bright sm:block">
+        <span aria-disabled="true" title="Coming soon" className="hidden text-sm text-text-muted sm:block">
           Log in
-        </Link>
-        <Link to="/login">
-          <Button size="sm" sheen>
-            Start free
-          </Button>
-        </Link>
+        </span>
+        <Button size="sm" sheen aria-disabled="true" title="Coming soon">
+          Start free
+        </Button>
       </div>
     </motion.nav>
   );

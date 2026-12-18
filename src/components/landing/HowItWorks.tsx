@@ -9,7 +9,7 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section className="relative mx-auto max-w-7xl px-6 py-28 md:px-10">
+    <section id="how-it-works" className="relative mx-auto max-w-7xl px-6 py-28 md:px-10">
       <motion.h2
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}

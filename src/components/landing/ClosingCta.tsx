@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { AmbientNetworkCanvas } from '../topology/AmbientNetworkCanvas';
 import { Button } from '../primitives/Button';
@@ -20,9 +19,9 @@ export function ClosingCta() {
           <br />
           Start trusting your network.
         </h2>
-        <Link to="/login" className="mt-8 inline-block">
-          <Button sheen>Start free trial</Button>
-        </Link>
+        <Button sheen className="mt-8" aria-disabled="true" title="Coming soon">
+          Start free trial
+        </Button>
       </motion.div>
     </section>
   );
