@@ -1,7 +1,7 @@
 // Decoded Packet Tracer copy -> vendor-neutral Network.
 import type { Device, DeviceRole, Endpoint, Network, Subnet } from '../../model';
 import { canonicalInterface } from '../ios/names';
-import { emptyDevice, emptyInterface, parseIosConfig } from '../ios/parse';
+import { emptyDevice, emptyInterface, parseIosConfig, prefixLength } from '../ios/parse';
 import type { PktDevice, PktFile } from './decode';
 
 const ROLES: Record<string, DeviceRole> = {
@@ -81,9 +81,17 @@ export function buildNetwork(file: PktFile): Network {
     const b = endpoint(link.b);
     if (a && b) network.links.push({ a, b });
   }
-  network.subnets = subnets(network);
-  if (network.devices.some((d) => d.role === 'host' || d.role === 'server')) {
-    warnings.push('IP settings of PCs and servers are not read yet.');
+  // Hosts: put each address on the cabled port, or a placeholder when wireless.
+  for (const raw of kept) {
+    const device = byId.get(raw.id)!;
+    if (device.role !== 'host' && device.role !== 'server') continue;
+    device.defaultGateway = raw.gateway;
+    raw.addresses?.forEach(({ ip, mask }, index) => {
+      let iface = device.interfaces[index];
+      if (!iface) device.interfaces.push((iface = emptyInterface(`NIC${index}`)));
+      iface.addresses.push({ ip, prefix: prefixLength(mask), secondary: false });
+    });
   }
+  network.subnets = subnets(network);
   return network;
 }

@@ -202,3 +202,11 @@ test('builds a network with links, VLANs and subnets', () => {
   expect(network.devices[2].interfaces[0].name).toBe('FastEthernet0');
   expect(network.subnets).toEqual([{ network: '10.0.0.0', prefix: 24, members: [{ device: 'R1', interface: 'GigabitEthernet0/0' }] }]);
 });
+
+test('reads PC and server addresses into the same subnets', () => {
+  const host = { id: 'PC', name: 'PC', type: 'Pc', model: '', position: { x: 0, y: 0 }, config: '', vlans: [], addresses: [{ ip: '10.0.0.5', mask: '255.255.255.0' }], gateway: '10.0.0.1' };
+  const selected = { index: 0, role: 'only' as const, devices: [host], links: [] };
+  const network = buildNetwork({ kind: 'network', copies: [selected], selected, warnings: [] } as PktFile);
+  expect(network.devices[0].defaultGateway).toBe('10.0.0.1');
+  expect(network.subnets[0]).toMatchObject({ network: '10.0.0.0', members: [{ device: 'PC', interface: 'NIC0' }] });
+});

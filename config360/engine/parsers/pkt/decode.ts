@@ -14,6 +14,9 @@ export interface PktDevice {
   config: string;
   /** VLAN database. Packet Tracer keeps it outside the running config. */
   vlans: { id: number; name: string }[];
+  /** Port and gateway settings of PCs and servers, which have no running config. */
+  addresses?: { ip: string; mask: string }[];
+  gateway?: string;
 }
 
 export interface PktLink {
@@ -76,6 +79,12 @@ function readVlans(device: XmlNode): PktDevice['vlans'] {
   return [...byId].map(([id, name]) => ({ id, name }));
 }
 
+function readAddresses(device: XmlNode): { ip: string; mask: string }[] {
+  return findAll(device, 'PORT')
+    .map((port) => ({ ip: text(child(port, 'IP')), mask: text(child(port, 'SUBNET')) }))
+    .filter(({ ip, mask }) => ip && mask && ip !== '0.0.0.0' && !ip.startsWith('169.254.'));
+}
+
 function readDevices(network: XmlNode): PktDevice[] {
   const byId = new Map<string, PktDevice>();
   findAll(network, 'DEVICE').forEach((element, index) => {
@@ -90,6 +99,8 @@ function readDevices(network: XmlNode): PktDevice[] {
       position: { x: Number(text(child(logical, 'X'))) || 0, y: Number(text(child(logical, 'Y'))) || 0 },
       config: configText(element),
       vlans: readVlans(element),
+      addresses: readAddresses(element),
+      gateway: text(find(element, 'GATEWAY')) || undefined,
     });
   });
   return [...byId.values()];

@@ -38,6 +38,7 @@ export function emptyDevice(meta: DeviceMeta): Device {
     stp: { source: [], priorities: {}, rootPrimaryVlans: [], bpduGuardDefault: false, portfastDefault: false },
     dhcpSnoopingVlans: [],
     arpInspectionVlans: [],
+    aclReferences: [],
     unparsedLines: [],
   };
 }
@@ -121,7 +122,8 @@ export function parseIosConfig(config: string, meta: DeviceMeta): Device {
       iface.source.push(at(line));
       const t = line.raw;
       let m: RegExpMatchArray | null;
-      if (t === 'shutdown') iface.shutdown = true;
+      if ((m = t.match(/^(?:standby|vrrp) (?:\d+ )?ip (\d+\.\d+\.\d+\.\d+)/))) (iface.virtualAddresses ??= []).push(m[1]);
+      else if (t === 'shutdown') iface.shutdown = true;
       else if (t === 'no shutdown') iface.shutdown = false;
       else if (t.startsWith('description ')) iface.description = line.safe.slice('description '.length);
       else if ((m = t.match(/^ip address (\d\S+) (\d\S+)( secondary)?/))) iface.addresses.push({ ip: m[1], prefix: prefixLength(m[2]), secondary: !!m[3] });
@@ -225,11 +227,16 @@ export function parseIosConfig(config: string, meta: DeviceMeta): Device {
     let m: RegExpMatchArray | null;
     // Keeps the line as evidence for settings that live in `services`.
     const service = () => services.source.push(at(block));
+    for (const l of [block, ...block.body]) {
+      const used = l.raw.match(/^(?:ip nat (?:inside|outside) source list|match (?:ip )?address|distribute-list|snmp-server community \S+ (?:ro|rw)) (\S+)/i);
+      if (used) device.aclReferences.push(used[1]);
+    }
 
     if (t.startsWith('interface ') && !t.startsWith('interface range')) parseInterface(block);
     else if (t.startsWith('line ')) parseLine(block);
     else if (t.startsWith('router ')) parseRouter(block);
     else if ((m = t.match(/^version (\S+)/))) device.os.version = m[1];
+    else if (t === 'ip routing') device.ipRouting = true;
     else if ((m = t.match(/^ip route (?:vrf (\S+) )?(\d\S+) (\d\S+) (\S+)(?: (\d+\.\d\S*))?/))) {
       const [, vrf, destination, mask, via, after] = m;
       device.routes.push({

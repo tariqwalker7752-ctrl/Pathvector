@@ -32,6 +32,8 @@ export interface Interface extends Sourced {
   dot1qVlan?: number;
   /** Routing-protocol authentication set on this interface. */
   routingAuth?: boolean;
+  /** HSRP/VRRP virtual addresses answered on this interface. */
+  virtualAddresses?: string[];
   channelGroup?: { id: number; mode: 'on' | 'active' | 'passive' | 'auto' | 'desirable' };
   aclIn?: string;
   aclOut?: string;
@@ -162,6 +164,8 @@ export interface Device {
   vlans: Vlan[];
   routes: Route[];
   defaultGateway?: string;
+  /** "ip routing" is on. A multilayer switch only routes when it is. */
+  ipRouting?: boolean;
   acls: Acl[];
   lines: ManagementLine[];
   users: User[];
@@ -170,6 +174,8 @@ export interface Device {
   stp: Stp;
   dhcpSnoopingVlans: number[];
   arpInspectionVlans: number[];
+  /** ACL names used by features that are not modelled, such as NAT or VPN. */
+  aclReferences: string[];
   /** Config lines the parser did not understand, reported to the user. */
   unparsedLines: SourceLine[];
 }
