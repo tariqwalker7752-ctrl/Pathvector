@@ -8,7 +8,8 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "inspect": "tsx cli/inspect.ts"
+    "inspect": "tsx cli/inspect.ts",
+    "analyze": "tsx cli/analyze.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

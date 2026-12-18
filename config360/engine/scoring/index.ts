@@ -1,9 +1,11 @@
-// Two scores, each out of 100, from the findings.
+// Two scores, each out of 100: the average of three category scores.
 import type { Finding, Network, RuleGroup, RuleId, Severity } from '../model';
 
 export const PENALTY: Record<Severity, number> = { critical: 15, high: 8, medium: 4, low: 2, info: 1 };
 /** One rule never costs more than this many devices' worth of points. */
 export const DEVICE_CAP = 3;
+/** The security score cannot exceed this while any critical finding is open. */
+export const CRITICAL_CEILING = 50;
 
 /** Control-plane rules that are about staying up; the rest are about security. */
 const HEALTH_CONTROL: RuleId[] = ['CTL-01', 'CTL-03'];
@@ -32,6 +34,8 @@ export interface Score {
   categories: Partial<Record<RuleGroup, number>>;
   /** Largest first, so the user sees what costs most. */
   deductions: Deduction[];
+  /** Set when critical findings lowered the score below the category average. */
+  cappedBy?: RuleId[];
 }
 
 export interface Scores {
@@ -62,7 +66,14 @@ function score(name: ScoreName, findings: Finding[]): Score {
     }))
     .sort((a, b) => b.points - a.points || a.rule.localeCompare(b.rule));
   const categories = Object.fromEntries(GROUPS[name].map((g) => [g, remaining(deductions.filter((d) => d.rule.startsWith(g)))]));
-  return { score: remaining(deductions), categories, deductions };
+  const values = Object.values(categories);
+  return { score: Math.round(values.reduce((a, b) => a + b, 0) / values.length), categories, deductions };
+}
+
+/** Averaging must not hide a critical hole, whichever category or score it sits in. */
+function ceiling(security: Score, findings: Finding[]): Score {
+  const critical = [...new Set(findings.filter((f) => f.severity === 'critical').map((f) => f.id))];
+  return critical.length && security.score > CRITICAL_CEILING ? { ...security, score: CRITICAL_CEILING, cappedBy: critical } : security;
 }
 
 export function scoreNetwork(network: Network, findings: Finding[]): Scores {
@@ -71,7 +82,7 @@ export function scoreNetwork(network: Network, findings: Finding[]): Scores {
   const notAnalyzed = network.devices.filter((d) => ['router', 'switch', 'l3-switch', 'firewall'].includes(d.role) && !d.hasConfig).length;
   return {
     health: analyzed ? score('health', findings) : null,
-    security: analyzed ? score('security', findings) : null,
+    security: analyzed ? ceiling(score('security', findings), findings) : null,
     coverage: { analyzed, notAnalyzed },
     notes: ['The security score does not yet include attack-path exposure.'],
   };

@@ -25,34 +25,52 @@ describe('scoring', () => {
     expect([health!.score, security!.score]).toEqual([100, 100]);
   });
 
-  test('each severity costs its points', () => {
+  test('each severity costs its category its points', () => {
     for (const [severity, points] of [['critical', 15], ['high', 8], ['medium', 4], ['low', 2], ['info', 1]] as const) {
-      expect(run(finding('NET-01', severity, 'A')).health!.score).toBe(100 - points);
+      expect(run(finding('NET-01', severity, 'A')).health!.categories.NET).toBe(100 - points);
     }
   });
 
   test('a rule counts once per device, however many findings it has there', () => {
     const scores = run(finding('NET-09', 'medium', 'A', 'B'), finding('NET-09', 'medium', 'A', 'C'));
-    expect(scores.health!.score).toBe(96);
+    expect(scores.health!.categories.NET).toBe(96);
   });
 
   test('a rule stops costing after 3 devices but reports them all', () => {
     const many = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((d) => finding('MGT-03', 'critical', d));
     const { security } = run(...many);
-    expect(security!.score).toBe(55);
+    expect(security!.categories.MGT).toBe(55);
     expect(security!.deductions[0]).toMatchObject({ rule: 'MGT-03', devices: 7, points: 45 });
   });
 
   test('health and security are separate, with a figure per category', () => {
     const { health, security } = run(finding('INF-01', 'medium', 'A'), finding('CTL-01', 'medium', 'A'), finding('CTL-02', 'high', 'A'), finding('MGT-04', 'high', 'A'));
-    expect(health).toMatchObject({ score: 92, categories: { NET: 100, INF: 96, CTL: 96 } });
-    expect(security).toMatchObject({ score: 84, categories: { MGT: 92, ACC: 100, CTL: 92 } });
+    expect(health).toMatchObject({ score: 97, categories: { NET: 100, INF: 96, CTL: 96 } });
+    expect(security).toMatchObject({ score: 95, categories: { MGT: 92, ACC: 100, CTL: 92 } });
   });
 
   test('never drops below 0', () => {
     const findings = RULES.flatMap((r) => ['A', 'B', 'C'].map((d) => finding(r.id, 'critical', d)));
     const { health, security } = run(...findings);
-    expect([health!.score, security!.score]).toEqual([0, 0]);
+    expect(security!.score).toBe(0);
+    // Health's control-plane category holds only two rules, so it cannot reach 0.
+    expect(health!.categories).toEqual({ NET: 0, INF: 0, CTL: 10 });
+    expect(health!.score).toBe(3);
+  });
+
+  test('a critical finding caps security at 50, even one counted under health', () => {
+    for (const id of ['MGT-03', 'NET-07'] as const) {
+      const { security } = run(finding(id, 'critical', 'A'));
+      expect(security!.score).toBe(50);
+      expect(security!.cappedBy).toEqual([id]);
+    }
+  });
+
+  test('the cap never raises a score that is already lower', () => {
+    const findings = RULES.filter((r) => scoreOf(r.id) === 'security').flatMap((r) => ['A', 'B', 'C'].map((d) => finding(r.id, 'critical', d)));
+    const { security } = run(...findings);
+    expect(security!.score).toBe(0);
+    expect(security!.cappedBy).toBeUndefined();
   });
 
   test('every rule belongs to the agreed score', () => {
