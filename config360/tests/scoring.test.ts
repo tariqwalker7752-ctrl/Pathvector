@@ -58,12 +58,16 @@ describe('scoring', () => {
     expect(health!.score).toBe(3);
   });
 
-  test('a critical finding caps security at 50, even one counted under health', () => {
-    for (const id of ['MGT-03', 'NET-07'] as const) {
-      const { security } = run(finding(id, 'critical', 'A'));
-      expect(security!.score).toBe(50);
-      expect(security!.cappedBy).toEqual([id]);
-    }
+  test('a critical security finding caps security at 50', () => {
+    const { security } = run(finding('MGT-03', 'critical', 'A'));
+    expect(security!.score).toBe(50);
+    expect(security!.cappedBy).toEqual(['MGT-03']);
+  });
+
+  test('an operational critical does not cap security', () => {
+    const { security } = run(finding('NET-07', 'critical', 'A'));
+    expect(security!.score).toBe(100);
+    expect(security!.cappedBy).toBeUndefined();
   });
 
   test('the cap never raises a score that is already lower', () => {

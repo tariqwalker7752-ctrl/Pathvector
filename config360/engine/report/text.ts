@@ -1,9 +1,8 @@
 // Plain-text report. Everything it prints comes from the masked model.
 import type { Analysis } from '../analyze';
-import type { Finding, Severity } from '../model';
 import type { Score } from '../scoring';
+import { groupByRule, SEVERITIES } from './group';
 
-const ORDER: Severity[] = ['critical', 'high', 'medium', 'low', 'info'];
 const EVIDENCE_LIMIT = 4;
 const LIST_LIMIT = 8;
 
@@ -27,16 +26,13 @@ export function textReport({ network, findings, scores }: Analysis): string {
 
   out.push(...scoreLines('Health', scores.health), ...scoreLines('Security', scores.security), ...scores.notes);
   out.push(`Devices analyzed: ${scores.coverage.analyzed}, not analyzed: ${scores.coverage.notAnalyzed}`);
-  const counts = ORDER.map((s) => `${findings.filter((f) => f.severity === s).length} ${s}`);
+  const counts = SEVERITIES.map((s) => `${findings.filter((f) => f.severity === s).length} ${s}`);
   out.push(`Findings: ${findings.length} (${counts.join(', ')})`);
   for (const warning of network.warnings) out.push(`Note: ${clean(warning)}`);
 
-  // One block per rule, so a rule that fires on twenty devices reads once.
-  const byRule = new Map<string, Finding[]>();
-  for (const finding of findings) byRule.set(finding.id, [...(byRule.get(finding.id) ?? []), finding]);
-  const groups = [...byRule.values()].sort((a, b) => ORDER.indexOf(a[0].severity) - ORDER.indexOf(b[0].severity) || a[0].id.localeCompare(b[0].id));
+  const groups = groupByRule(findings);
 
-  for (const group of groups) {
+  for (const { cases: group } of groups) {
     const [first] = group;
     const devices = [...new Set(group.flatMap((f) => f.affectedDevices))].map(name);
     out.push('', `[${first.severity.toUpperCase()}] ${first.id} ${first.title}`);

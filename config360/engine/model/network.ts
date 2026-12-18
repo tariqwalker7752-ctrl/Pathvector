@@ -157,6 +157,8 @@ export interface Device {
   name: string;
   role: DeviceRole;
   model?: string;
+  /** Where the device sits on the source file's canvas. */
+  position?: { x: number; y: number };
   os: OsInfo;
   /** false when no configuration could be read for this device. */
   hasConfig: boolean;

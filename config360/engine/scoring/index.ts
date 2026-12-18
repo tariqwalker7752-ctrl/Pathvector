@@ -4,7 +4,7 @@ import type { Finding, Network, RuleGroup, RuleId, Severity } from '../model';
 export const PENALTY: Record<Severity, number> = { critical: 15, high: 8, medium: 4, low: 2, info: 1 };
 /** One rule never costs more than this many devices' worth of points. */
 export const DEVICE_CAP = 3;
-/** The security score cannot exceed this while any critical finding is open. */
+/** The security score cannot exceed this while a critical security finding is open. */
 export const CRITICAL_CEILING = 50;
 
 /** Control-plane rules that are about staying up; the rest are about security. */
@@ -70,9 +70,9 @@ function score(name: ScoreName, findings: Finding[]): Score {
   return { score: Math.round(values.reduce((a, b) => a + b, 0) / values.length), categories, deductions };
 }
 
-/** Averaging must not hide a critical hole, whichever category or score it sits in. */
+/** Averaging must not hide a critical security hole. Operational criticals do not count here. */
 function ceiling(security: Score, findings: Finding[]): Score {
-  const critical = [...new Set(findings.filter((f) => f.severity === 'critical').map((f) => f.id))];
+  const critical = [...new Set(findings.filter((f) => f.severity === 'critical' && scoreOf(f.id) === 'security').map((f) => f.id))];
   return critical.length && security.score > CRITICAL_CEILING ? { ...security, score: CRITICAL_CEILING, cappedBy: critical } : security;
 }
 

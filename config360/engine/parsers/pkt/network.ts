@@ -30,6 +30,7 @@ function toDevice(raw: PktDevice, warnings: string[]): Device {
   const readable = IOS_ROLES.has(meta.role) && raw.config.trim() !== '';
   const device = readable ? parseIosConfig(raw.config, meta) : emptyDevice(meta);
   if (!readable && IOS_ROLES.has(meta.role)) warnings.push(`${raw.name}: no configuration found, so it was not analyzed.`);
+  device.position = raw.position;
   if (meta.role === 'firewall') warnings.push(`${raw.name}: ASA configurations are not supported yet, so it was not analyzed.`);
   if (readable) {
     for (const vlan of raw.vlans) {
