@@ -164,6 +164,22 @@ describe('cases that would give false alarms', () => {
     expect(fired(one(l3('ip routing', ...svi)), 'NET-07')).toHaveLength(1);
   });
 
+  test('routers sharing a virtual address are not duplicates', () => {
+    for (const keyword of ['standby', 'vrrp', 'glbp']) {
+      const network = net({
+        A: router(...ip('Gi0/0', '10.0.0.2', `${keyword} 1 ip 10.0.0.1`)),
+        B: router(...ip('Gi0/0', '10.0.0.3', `${keyword} 1 ip 10.0.0.1`)),
+      });
+      expect(fired(network, 'NET-08')).toEqual([]);
+    }
+  });
+
+  test('a duplicate address says whether the two share a segment', () => {
+    const two = { A: router(...ip('Gi0/0', '10.0.0.1')), B: router(...ip('Gi0/0', '10.0.0.1')), S: sw() };
+    expect(fired(net(two, 'A Gi0/0 S Fa0/1', 'B Gi0/0 S Fa0/2'), 'NET-08')[0].description).toContain('same network segment');
+    expect(fired(net(two), 'NET-08')[0].description).toContain('separate segments');
+  });
+
   test('an HSRP virtual address is a working gateway', () => {
     const network = net({
       R: l3(...ip('Vlan10', '10.0.0.2', 'standby 1 ip 10.0.0.1')),

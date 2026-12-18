@@ -203,7 +203,10 @@ export const operationalRules: Rule[] = [
       const owner = new Map<string, (typeof all)[number]>();
       for (const a of all) {
         const first = owner.get(a.ip);
-        if (first) hit(first, a, `${a.ip} is used twice.`);
+        if (first) {
+          const where = ctx.sameSegment(first, a) ? 'on the same network segment' : 'on two separate segments, so routes to it are ambiguous unless NAT hides one';
+          hit(first, a, `${a.ip} is used twice, ${where}.`);
+        }
         else owner.set(a.ip, a);
       }
       // Two interfaces of one router must not share address space.

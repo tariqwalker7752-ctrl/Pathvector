@@ -1,5 +1,5 @@
 // Infrastructure.
-import { OLDEST_SUPPORTED_IOS, type Rule } from '../context';
+import { OLDEST_CURRENT_IOS, type Rule } from '../context';
 import { cisa, cisaLogging, cisPending, mitre } from '../standards';
 
 export const infrastructureRules: Rule[] = [
@@ -24,14 +24,14 @@ export const infrastructureRules: Rule[] = [
   {
     id: 'INF-03',
     severity: 'high',
-    title: 'Operating system is past end of support',
-    description: 'Known flaws in this release will not be fixed.',
-    fix: ['! upgrade to a supported IOS release for this platform'],
-    mapsTo: [mitre('T1190'), cisa('Track end-of-life announcements and upgrade')],
+    title: 'Outdated operating system image',
+    description: 'Older releases miss fixes that newer ones have. Check the vendor lifecycle notice for this image.',
+    fix: ['! upgrade to a current IOS release for this platform'],
+    mapsTo: [mitre('T1190'), cisa('Track vendor end-of-life announcements and upgrade')],
     check: (ctx) =>
       ctx.devices
         // An unknown version is not reported: absence of proof is not a fault.
-        .filter((d) => d.os.version && parseInt(d.os.version, 10) < OLDEST_SUPPORTED_IOS)
+        .filter((d) => d.os.version && parseInt(d.os.version, 10) < OLDEST_CURRENT_IOS)
         .map((device) => ({ device, detail: `IOS ${device.os.version}.` })),
   },
   {

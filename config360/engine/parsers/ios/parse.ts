@@ -122,7 +122,7 @@ export function parseIosConfig(config: string, meta: DeviceMeta): Device {
       iface.source.push(at(line));
       const t = line.raw;
       let m: RegExpMatchArray | null;
-      if ((m = t.match(/^(?:standby|vrrp) (?:\d+ )?ip (\d+\.\d+\.\d+\.\d+)/))) (iface.virtualAddresses ??= []).push(m[1]);
+      if ((m = t.match(/^(?:standby|vrrp|glbp) (?:\d+ )?ip (\d+\.\d+\.\d+\.\d+)/))) (iface.virtualAddresses ??= []).push(m[1]);
       else if (t === 'shutdown') iface.shutdown = true;
       else if (t === 'no shutdown') iface.shutdown = false;
       else if (t.startsWith('description ')) iface.description = line.safe.slice('description '.length);

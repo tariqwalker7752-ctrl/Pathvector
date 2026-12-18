@@ -13,8 +13,8 @@ export const DEFAULTS = {
   vtyTransport: ['telnet', 'ssh'] as ('telnet' | 'ssh')[],
 };
 
-/** IOS major versions below this are past end of support. Edit as trains retire. */
-export const OLDEST_SUPPORTED_IOS = 15;
+/** IOS major versions below this are reported as outdated. Not tied to published end-of-life dates. */
+export const OLDEST_CURRENT_IOS = 15;
 
 export interface Hit {
   device: Device;
@@ -100,6 +100,24 @@ export class Context {
       if (left && right && this.devices.includes(left.device) && this.devices.includes(right.device)) out.push([left, right]);
     }
     return out;
+  }
+
+  /** Are two ports on one layer-2 segment? Cables are followed through switches only. */
+  sameSegment(a: PortRef, b: PortRef): boolean {
+    const seen = new Set<string>();
+    const queue: PortRef[] = [a];
+    while (queue.length) {
+      const { device, iface } = queue.pop()!;
+      // A subinterface shares the cable of its parent port.
+      const physical = device.interfaces.find((i) => i.name === iface.name.split('.')[0]) ?? iface;
+      const next = this.peer(device, physical);
+      if (!next) continue;
+      if (next.device === b.device) return true;
+      if (!isSwitch(next.device) || seen.has(next.device.id)) continue;
+      seen.add(next.device.id);
+      for (const i of next.device.interfaces) if (i !== next.iface) queue.push({ device: next.device, iface: i });
+    }
+    return false;
   }
 
   /** Enabled switch ports with a PC or server plugged in. */
