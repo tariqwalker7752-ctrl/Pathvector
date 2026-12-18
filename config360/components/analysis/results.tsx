@@ -8,6 +8,7 @@ import { SEVERITIES } from '@/engine/report/group';
 import type { Score } from '@/engine/scoring';
 import { Findings } from './findings';
 import { barTone, scoreTone, TONE } from './severity';
+import { Topology } from './topology';
 
 const CATEGORY: Record<string, string> = {
   NET: 'Network operation',
@@ -78,6 +79,8 @@ export function Results({ file, analysis, onReset }: { file: string; analysis: A
           ))}
         </ul>
       )}
+
+      <Topology network={network} findings={findings} device={device} onDevice={setDevice} />
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by severity">
         {SEVERITIES.map((s) => {
