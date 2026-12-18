@@ -12,6 +12,8 @@ export interface PktDevice {
   model: string;
   position: { x: number; y: number };
   config: string;
+  /** VLAN database. Packet Tracer keeps it outside the running config. */
+  vlans: { id: number; name: string }[];
 }
 
 export interface PktLink {
@@ -63,6 +65,17 @@ function configText(device: XmlNode): string {
   return joined.replace(/^\n+|\n+$/g, '');
 }
 
+function readVlans(device: XmlNode): PktDevice['vlans'] {
+  const byId = new Map<number, string>();
+  for (const list of findAll(device, 'VLANS')) {
+    for (const vlan of list.children.filter((c) => c.tag === 'VLAN')) {
+      const id = Number(vlan.attrs.number);
+      if (Number.isInteger(id) && id > 0) byId.set(id, vlan.attrs.name ?? '');
+    }
+  }
+  return [...byId].map(([id, name]) => ({ id, name }));
+}
+
 function readDevices(network: XmlNode): PktDevice[] {
   const byId = new Map<string, PktDevice>();
   findAll(network, 'DEVICE').forEach((element, index) => {
@@ -76,6 +89,7 @@ function readDevices(network: XmlNode): PktDevice[] {
       model: type?.attrs.model || type?.attrs.customModel || text(find(element, 'MODEL')),
       position: { x: Number(text(child(logical, 'X'))) || 0, y: Number(text(child(logical, 'Y'))) || 0 },
       config: configText(element),
+      vlans: readVlans(element),
     });
   });
   return [...byId.values()];

@@ -28,6 +28,10 @@ export interface Interface extends Sourced {
   addresses: { ip: string; prefix: number; secondary: boolean }[];
   mtu?: number;
   switchport?: Switchport;
+  /** VLAN tag of a router subinterface. */
+  dot1qVlan?: number;
+  /** Routing-protocol authentication set on this interface. */
+  routingAuth?: boolean;
   channelGroup?: { id: number; mode: 'on' | 'active' | 'passive' | 'auto' | 'desirable' };
   aclIn?: string;
   aclOut?: string;
@@ -90,6 +94,7 @@ export interface ManagementLine extends Sourced {
   /** Seconds. 0 means the session never times out. */
   execTimeout?: number;
   login?: 'none' | 'password' | 'local' | 'aaa';
+  passwordKind?: SecretKind;
 }
 
 /** The secret itself is never stored, only how it is protected. */
