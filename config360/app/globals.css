@@ -2,50 +2,166 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Colours and shapes carried over from the PathVector landing page. */
-@theme inline {
-  --color-void: #0a0e17;
-  --color-base: #0d1220;
-  --color-surface: #131a2a;
-  --color-elevated: #1a2338;
-  --color-bright: #f1f5f9;
-  --color-body: #cbd5e1;
-  --color-dim: #8b9ab3;
-  --color-blue: #38bdf8;
-  --color-green: #34d399;
-  --color-amber: #fbbf24;
-  --color-orange: #fb923c;
-  --color-red: #f87171;
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains);
-  --font-display: var(--font-grotesk);
-  --radius-card: 12px;
+/* Design tokens. Dark is the default; [data-theme="light"] is the alternate. */
+:root {
+  --canvas: #0e1621;
+  --surface: #2e3650;
+  --inset: #141a2b;
+  --edge: #243049;
+  --head: #f5f7fa;
+  --copy: #aeb8c7;
+  --muted: #94a3b8;
+  --cyan: #00c8f8;
+  --on-cyan: #0a1018;
+  /* Accent used for bars, rings and lines: bright cyan disappears on light. */
+  --accent-shape: #00c8f8;
+  --link: #00c8f8;
+  --focus: #00c8f8;
+  --track: #141a2b;
+  /* Severity, for shapes. */
+  --crit: #f2555e;
+  --high: #f5953f;
+  --med: #e3b341;
+  --low: #45b0d6;
+  --info: #8a97ad;
+  /* Severity, for text. */
+  --crit-text: #ff7a82;
+  --high-text: #f5953f;
+  --med-text: #e3b341;
+  --low-text: #45b0d6;
+  --info-text: #94a3b8;
+  color-scheme: dark;
+}
 
-  /* shadcn/ui names, pointed at the same palette */
-  --color-background: #0d1220;
-  --color-foreground: #cbd5e1;
-  --color-primary: #38bdf8;
-  --color-primary-foreground: #0a0e17;
-  --color-secondary: #1a2338;
-  --color-secondary-foreground: #f1f5f9;
-  --color-muted: #1a2338;
-  --color-muted-foreground: #8b9ab3;
-  --color-border: rgb(148 163 184 / 0.14);
-  --color-input: rgb(148 163 184 / 0.14);
-  --color-ring: #38bdf8;
-  --color-destructive: #f87171;
+[data-theme="light"] {
+  --canvas: #f7f8fc;
+  --surface: #eceef7;
+  --inset: #e4e8f1;
+  --edge: #dadeea;
+  --head: #161c28;
+  --copy: #51607a;
+  --muted: #5e6b84;
+  --accent-shape: #0787b3;
+  /* The light accent is below 4.5:1 for small text, so links read as underlined headings. */
+  --link: #161c28;
+  --focus: #0787b3;
+  --track: #dadeea;
+  --crit: #d92d3a;
+  --high: #b5620e;
+  --med: #8a6710;
+  --low: #1e7fa6;
+  --info: #5a6678;
+  /* Severity colours fall short of 4.5:1 on light surfaces; the pill's dot and border carry them. */
+  --crit-text: #161c28;
+  --high-text: #161c28;
+  --med-text: #161c28;
+  --low-text: #161c28;
+  --info-text: #161c28;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-edge: var(--edge);
+  --color-head: var(--head);
+  --color-copy: var(--copy);
+  --color-muted: var(--muted);
+  --color-cyan: var(--cyan);
+  --color-on-cyan: var(--on-cyan);
+  --color-accent-shape: var(--accent-shape);
+  --color-link: var(--link);
+  --color-track: var(--track);
+  --color-crit: var(--crit);
+  --color-high: var(--high);
+  --color-med: var(--med);
+  --color-low: var(--low);
+  --color-info: var(--info);
+  --color-crit-text: var(--crit-text);
+  --color-high-text: var(--high-text);
+  --color-med-text: var(--med-text);
+  --color-low-text: var(--low-text);
+  --color-info-text: var(--info-text);
+  --color-border: var(--edge);
+  --color-ring: var(--focus);
+
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+  --text-h1: 2rem;
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.1875rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--font-weight: 600;
+  --text-lede: 1rem;
+  --text-lede--line-height: 1.5;
+  --text-code: 0.8125rem;
+  --text-code--line-height: 1.7;
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease-out;
+}
+
+@utility overline-label {
+  font-family: var(--font-plex-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--link);
+}
+
+@utility page {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  @media (min-width: 48rem) {
+    padding-inline: 2rem;
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-edge;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    color-scheme: dark;
+    @apply bg-canvas font-sans text-sm text-copy antialiased;
+    line-height: 1.55;
   }
   :focus-visible {
-    outline: 2px solid var(--color-blue);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

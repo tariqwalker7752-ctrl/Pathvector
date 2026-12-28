@@ -1,13 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { ScoreBar } from '@/components/ui/score-bar';
+import { PILL, SEVERITY_STYLE, SeverityDot } from '@/components/ui/severity-pill';
 import type { Analysis } from '@/engine/analyze';
 import type { Severity } from '@/engine/model';
 import { SEVERITIES } from '@/engine/report/group';
 import type { Score } from '@/engine/scoring';
 import { Findings } from './findings';
-import { barTone, scoreTone, TONE } from './severity';
 import { Topology } from './topology';
 
 const CATEGORY: Record<string, string> = {
@@ -20,31 +23,31 @@ const CATEGORY: Record<string, string> = {
 
 function ScoreCard({ label, score }: { label: string; score: Score | null }) {
   return (
-    <section className="rounded-card border border-border bg-surface p-5">
-      <h2 className="text-sm text-dim">{label} posture index</h2>
+    <Card className="p-6">
+      <h2 className="text-xs font-medium text-muted">{label} posture index</h2>
       {score ? (
         <>
-          <p className="mt-1 font-display">
-            <span className={`text-6xl font-bold ${scoreTone(score.score)}`}>{score.score}</span>
-            <span className="ml-1 text-lg text-dim">/ 100</span>
+          <p className="mt-1">
+            <span className="text-display text-head">{score.score}</span>
+            <span className="ml-2 text-lede text-muted">/ 100</span>
           </p>
-          {score.cappedBy && <p className="text-xs text-red">Held at 50 by a critical finding: {score.cappedBy.join(', ')}</p>}
-          <dl className="mt-4 space-y-2">
+          {score.cappedBy && <Badge className="border-crit text-crit-text">Held at 50 by {score.cappedBy.join(', ')}</Badge>}
+          <dl className="mt-4 space-y-3">
             {Object.entries(score.categories).map(([key, value]) => (
               <div key={key} className="grid grid-cols-[9rem_1fr_2rem] items-center gap-3 text-xs">
-                <dt className="text-dim">{CATEGORY[key] ?? key}</dt>
-                <dd className="h-1.5 overflow-hidden rounded-full bg-elevated">
-                  <div className={`h-full ${barTone(value)}`} style={{ width: `${value}%` }} />
+                <dt>{CATEGORY[key] ?? key}</dt>
+                <dd>
+                  <ScoreBar value={value} label={CATEGORY[key] ?? key} />
                 </dd>
-                <dd className="text-right font-mono text-body">{value}</dd>
+                <dd className="text-right font-mono text-head">{value}</dd>
               </div>
             ))}
           </dl>
         </>
       ) : (
-        <p className="mt-3 text-body">Not scored: no device could be analyzed.</p>
+        <p className="mt-3">Not scored: no device could be analyzed.</p>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -54,13 +57,13 @@ export function Results({ file, analysis, onReset }: { file: string; analysis: A
   const [device, setDevice] = useState<string | null>(null);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 md:px-8">
+    <main className="page py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-mono text-xs tracking-widest text-blue uppercase">Config 360</p>
-          <h1 className="font-display text-2xl font-semibold break-all text-bright">{file}</h1>
+          <p className="overline-label">Analysis results</p>
+          <h1 className="mt-1 text-h2 break-all text-head">{file}</h1>
         </div>
-        <Button variant="outline" onClick={onReset}>
+        <Button variant="ghost" onClick={onReset}>
           Analyze another file
         </Button>
       </header>
@@ -69,11 +72,11 @@ export function Results({ file, analysis, onReset }: { file: string; analysis: A
         <ScoreCard label="Health" score={scores.health} />
         <ScoreCard label="Security" score={scores.security} />
       </div>
-      <p className="mt-3 text-xs text-dim">
+      <p className="mt-3 text-xs font-medium text-muted">
         {scores.coverage.analyzed} devices analyzed, {scores.coverage.notAnalyzed} not analyzed. {scores.notes.join(' ')}
       </p>
       {network.warnings.length > 0 && (
-        <ul className="mt-3 space-y-1 rounded-card border border-amber/30 bg-amber/5 p-3 text-xs text-amber">
+        <ul className="mt-3 space-y-1 rounded-md border border-med bg-surface p-3 text-xs text-med-text">
           {network.warnings.map((w) => (
             <li key={w}>{w}</li>
           ))}
@@ -92,8 +95,9 @@ export function Results({ file, analysis, onReset }: { file: string; analysis: A
               disabled={!count}
               aria-pressed={severity === s}
               onClick={() => setSeverity(severity === s ? null : s)}
-              className={`rounded-full border px-3 py-1 text-sm capitalize disabled:opacity-35 ${TONE[s].chip} ${severity === s ? 'ring-2 ring-blue' : ''}`}
+              className={`${PILL} py-1.5 transition-colors disabled:pointer-events-none disabled:opacity-40 ${SEVERITY_STYLE[s].pill} ${severity === s ? 'bg-surface outline-2 outline-offset-2 outline-accent-shape' : 'hover:bg-surface'}`}
             >
+              <SeverityDot severity={s} />
               {count} {s}
             </button>
           );

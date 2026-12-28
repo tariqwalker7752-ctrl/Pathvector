@@ -1,5 +1,2 @@
-import { Analyzer } from "@/components/analysis/analyzer";
-
-export default function Home() {
-  return <Analyzer />;
-}
+// The landing page takes over this route in the next stage.
+export { default } from "./analyze/page";

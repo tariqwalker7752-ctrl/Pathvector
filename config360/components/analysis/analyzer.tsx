@@ -40,10 +40,9 @@ export function Analyzer() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-6 py-16">
-      <p className="font-mono text-xs tracking-widest text-blue uppercase">PathVector</p>
-      <h1 className="mt-3 font-display text-4xl font-bold text-bright">Config 360</h1>
-      <p className="mt-3 text-dim">Finds misconfigurations and security exposures in a network file, with the evidence and the fix.</p>
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-16">
+      <h1 className="text-h1 text-head">Analyze a file</h1>
+      <p className="mt-3 text-lede">Finds misconfigurations and security exposures in a network file, with the evidence and the fix.</p>
 
       <div
         onDragOver={(e) => {
@@ -56,15 +55,15 @@ export function Analyzer() {
           setDragging(false);
           void open(e.dataTransfer.files[0]);
         }}
-        className={`mt-8 rounded-card border border-dashed p-10 text-center transition-colors ${dragging ? 'border-blue bg-blue/5' : 'border-border bg-surface'}`}
+        className={`mt-8 rounded-lg border border-dashed p-12 text-center transition-colors ${dragging ? 'border-accent-shape bg-inset' : 'border-muted bg-surface'}`}
       >
         {state.status === 'working' ? (
-          <p role="status" className="text-body">
-            Analyzing <span className="font-mono text-bright">{state.file}</span>…
+          <p role="status">
+            Analyzing <span className="font-mono text-head">{state.file}</span>…
           </p>
         ) : (
           <>
-            <p className="text-body">Drop a Packet Tracer file here</p>
+            <p className="text-head">Drop a Packet Tracer file here</p>
             <Button size="lg" className="mt-4" onClick={() => input.current?.click()}>
               Choose file
             </Button>
@@ -82,11 +81,11 @@ export function Analyzer() {
         )}
       </div>
       {state.status === 'idle' && state.error && (
-        <p role="alert" className="mt-4 rounded-card border border-red/30 bg-red/10 p-3 text-sm text-red">
+        <p role="alert" className="mt-4 rounded-md border border-crit bg-surface p-3 text-crit-text">
           {state.error}
         </p>
       )}
-      <p className="mt-4 text-center text-xs text-dim">The file is analyzed in your browser and is not uploaded.</p>
+      <p className="mt-4 text-center text-xs text-muted">Your configs never leave your browser.</p>
     </main>
   );
 }
