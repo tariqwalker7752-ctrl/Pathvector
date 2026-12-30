@@ -60,7 +60,7 @@ export function Overview({ bench }: { bench: Workbench }) {
 
   return (
     <div className="mx-auto max-w-[1120px] space-y-4">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <ScoreCard label="Health" name="health" score={scores.health} bench={bench} />
         <ScoreCard label="Security" name="security" score={scores.security} bench={bench} />
       </div>
@@ -97,7 +97,7 @@ export function Overview({ bench }: { bench: Workbench }) {
         })}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section>
           <div className="flex items-baseline justify-between">
             <h2 className="text-h3 text-head">Map</h2>

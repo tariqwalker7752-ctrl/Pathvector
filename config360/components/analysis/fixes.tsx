@@ -41,7 +41,7 @@ export function Fixes({ bench, file }: { bench: Workbench; file: string }) {
     <div className="mx-auto max-w-[1120px] space-y-6">
       <h2 className="text-h2 text-head">Fixes</h2>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Level title="1. Script" description={`The commands for the ${visible.length} findings shown, under each device.`}>
           <Button size="sm" disabled={!visible.length} onClick={() => navigator.clipboard.writeText(script).then(() => setCopied(true))}>
             {copied ? 'Copied' : 'Copy all fixes'}
