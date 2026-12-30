@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { asset } from '@/lib/site';
 
 /** Swaps the workbench screenshot to match the site's current theme. */
 export function WorkbenchShot() {
@@ -15,7 +16,7 @@ export function WorkbenchShot() {
   }, []);
   return (
     <Image
-      src={`/shots/workbench-${theme}.png`}
+      src={asset(`/shots/workbench-${theme}.png`)}
       alt="The workbench with the sample analyzed"
       width={1280}
       height={800}

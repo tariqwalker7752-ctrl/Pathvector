@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { PATHVECTOR_URL } from '@/lib/site';
+import { PATHVECTOR_URL, asset } from '@/lib/site';
 import { RULES } from '@/engine/rules';
 import { loadScanData } from '@/components/landing/scan-data';
 import { ScanTheater } from '@/components/landing/scan-theater';
@@ -217,7 +217,7 @@ export default function Landing() {
       <footer className="border-t">
         <div className="page flex flex-wrap items-center justify-between gap-6 py-10 text-xs text-muted">
           <a href={PATHVECTOR_URL} className="flex items-center gap-2 font-bold text-head">
-            <Image src="/logo.png" alt="" width={20} height={20} unoptimized />
+            <Image src={asset("/logo.png")} alt="" width={20} height={20} unoptimized />
             PathVector
           </a>
           <span className="flex gap-6">

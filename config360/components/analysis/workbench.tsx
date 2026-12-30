@@ -12,6 +12,7 @@ import { Fixes } from './fixes';
 import { Overview } from './overview';
 import { TopologyView } from './topology';
 import { CATEGORY, matches, NO_FILTER, rescore, toItems, type Filter, type Item, type Section } from './workbench-model';
+import { asset } from '@/lib/site';
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -100,7 +101,7 @@ export function WorkbenchShell({ file, analysis, onReset }: { file: string; anal
         <header className="flex flex-wrap items-center gap-3 border-b px-4 py-2">
           <div className="mr-auto min-w-0">
             <p className="overline-label flex items-center gap-1.5">
-              <img src="/logo.png" alt="PathVector" width={14} height={14} />
+              <img src={asset("/logo.png")} alt="PathVector" width={14} height={14} />
               VE · Virtual Edition
             </p>
             <h1 className="truncate text-lede font-semibold text-head">{file}</h1>

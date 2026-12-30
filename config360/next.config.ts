@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
+// VE is served as a page of the main PathVector site, at /ve.
+const basePath = "/ve";
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  basePath,
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

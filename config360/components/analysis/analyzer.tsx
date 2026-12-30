@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import type { Analysis } from '@/engine/analyze';
 import { WorkbenchShell } from './workbench';
 import type { WorkerReply } from './worker';
+import { asset } from '@/lib/site';
 
 type State =
   | { status: 'idle'; error?: string }
@@ -37,7 +38,7 @@ export function Analyzer() {
 
   async function openSample() {
     try {
-      const response = await fetch('/sample.pkt');
+      const response = await fetch(asset('/sample.pkt'));
       if (!response.ok) throw new Error();
       await open(new File([await response.arrayBuffer()], 'sample-network.pkt'));
     } catch {

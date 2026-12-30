@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { PATHVECTOR_URL } from "@/lib/site";
+import { PATHVECTOR_URL, asset } from "@/lib/site";
 import { ThemeToggle } from "./theme-toggle";
 
 /** Header link with a 44px touch target and an underline that draws in on hover. */
@@ -21,7 +21,7 @@ export function SiteHeader() {
       <div className="page flex h-16 items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3 text-lede font-bold text-head">
           <a href={PATHVECTOR_URL} className="group flex h-11 items-center gap-2" aria-label="PathVector home">
-            <Image src="/logo.png" alt="" width={28} height={28} unoptimized className="transition-transform duration-200 group-hover:-translate-y-0.5" />
+            <Image src={asset("/logo.png")} alt="" width={28} height={28} unoptimized className="transition-transform duration-200 group-hover:-translate-y-0.5" />
             <span className="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-accent-shape">PathVector</span>
           </a>
           <span aria-hidden className="h-5 w-px bg-edge" />
