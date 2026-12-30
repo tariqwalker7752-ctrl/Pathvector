@@ -112,7 +112,7 @@ export function fixScript(items: Item[], name: (id: string) => string): string {
   const blanks = placeholders(items.flatMap((i) => i.finding.fixCommands));
   // Device names come from the file; a line break in one must not become a command.
   const comment = (text: string) => `! ${text.replace(/[\x00-\x1f\x7f-\x9f]/g, ' ')}`;
-  const out = [comment('Config 360 suggested fixes. Review every line before using it.')];
+  const out = [comment('PathVector VE suggested fixes. Review every line before using it.')];
   if (blanks.length) out.push(comment(`Fill in before use: ${blanks.join(' ')}`));
   for (const id of [...devices.keys()].sort((a, b) => name(a).localeCompare(name(b)))) {
     out.push('', comment(`===== ${name(id)} =====`));

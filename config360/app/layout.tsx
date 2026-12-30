@@ -8,15 +8,15 @@ const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], w
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 const DESCRIPTION =
-  "Open a Packet Tracer file and Config 360 finds misconfigurations and security gaps in each Cisco IOS device, with the evidence lines and the fix. It runs in your browser.";
+  "Open a Packet Tracer file and PathVector VE finds misconfigurations and security gaps in each Cisco IOS device, with the evidence lines and the fix. It runs in your browser.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Config 360 by PathVector: find what is wrong in a network config", template: "%s | Config 360" },
+  title: { default: "VE (Virtual Edition) | PathVector", template: "%s | VE (Virtual Edition)" },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { title: "Config 360 by PathVector", description: DESCRIPTION, type: "website", siteName: "PathVector", images: ["/shots/workbench-dark.png"] },
-  twitter: { card: "summary_large_image", title: "Config 360 by PathVector", description: DESCRIPTION, images: ["/shots/workbench-dark.png"] },
+  openGraph: { title: "VE (Virtual Edition) | PathVector", description: DESCRIPTION, type: "website", siteName: "PathVector", images: ["/shots/workbench-dark.png"] },
+  twitter: { card: "summary_large_image", title: "VE (Virtual Edition) | PathVector", description: DESCRIPTION, images: ["/shots/workbench-dark.png"] },
 };
 
 // Applies the saved theme before the first paint, so light users see no dark flash.

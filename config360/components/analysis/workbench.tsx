@@ -99,7 +99,10 @@ export function WorkbenchShell({ file, analysis, onReset }: { file: string; anal
       <div data-workbench className="flex h-dvh flex-col overflow-hidden print:hidden">
         <header className="flex flex-wrap items-center gap-3 border-b px-4 py-2">
           <div className="mr-auto min-w-0">
-            <p className="overline-label">Config 360</p>
+            <p className="overline-label flex items-center gap-1.5">
+              <img src="/logo.png" alt="PathVector" width={14} height={14} />
+              VE · Virtual Edition
+            </p>
             <h1 className="truncate text-lede font-semibold text-head">{file}</h1>
           </div>
           <HeaderScore label="Health" score="health" now={analysis.scores.health?.score} simulated={simulated?.health?.score} onClick={showScore} />

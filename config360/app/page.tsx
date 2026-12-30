@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import { PATHVECTOR_URL } from '@/lib/site';
 import { RULES } from '@/engine/rules';
 import { loadScanData } from '@/components/landing/scan-data';
 import { ScanTheater } from '@/components/landing/scan-theater';
@@ -54,7 +56,7 @@ export default function Landing() {
     <main id="main" className="relative flex-1 overflow-hidden">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Config 360 by PathVector', description: 'Static analysis of Cisco IOS network configurations from Packet Tracer files.' }).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'PathVector VE (Virtual Edition)', description: 'Static analysis of Cisco IOS network configurations from Packet Tracer files.' }).replace(/</g, '\\u003c') }}
       />
 
       {/* HERO. Giant editorial type, one accent, trust ticker along the bottom. */}
@@ -65,7 +67,7 @@ export default function Landing() {
               <span className="inline-block size-1.5 animate-pulse rounded-full bg-cyan" />
               Live scan · running on this device
             </p>
-            <p className="overline-label hidden text-muted sm:block">V1 · Virtual Edition</p>
+            <p className="overline-label hidden text-muted sm:block">Powered by the Config 360 engine</p>
           </div>
 
           <h1 className="mt-10 text-balance text-giant text-head">
@@ -75,7 +77,7 @@ export default function Landing() {
 
           <div className="mt-10 grid grid-cols-1 items-end gap-8 md:grid-cols-[1.5fr_1fr]">
             <p className="max-w-[46ch] text-lede text-copy">
-              Open a Packet Tracer file. Config 360 reads each Cisco IOS device, sweeps {RULES.length} checks across it, and shows the lines behind every finding and the commands that fix them.
+              Open a Packet Tracer file. VE reads each Cisco IOS device, sweeps {RULES.length} checks across it, and shows the lines behind every finding and the commands that fix them.
             </p>
             <div className="md:justify-self-end">
               <Actions />
@@ -214,13 +216,16 @@ export default function Landing() {
 
       <footer className="border-t">
         <div className="page flex flex-wrap items-center justify-between gap-6 py-10 text-xs text-muted">
-          <span className="font-bold text-head">PathVector</span>
+          <a href={PATHVECTOR_URL} className="flex items-center gap-2 font-bold text-head">
+            <Image src="/logo.png" alt="" width={20} height={20} unoptimized />
+            PathVector
+          </a>
           <span className="flex gap-6">
             <a href="#checks" className="transition-colors hover:text-head">What it checks</a>
             <a href="#how" className="transition-colors hover:text-head">How it works</a>
             <Link href="/analyze" className="transition-colors hover:text-head">Analyze a file</Link>
           </span>
-          <span>Config 360 · Virtual Edition</span>
+          <span>VE (Virtual Edition) · Config 360 engine</span>
         </div>
       </footer>
     </main>
