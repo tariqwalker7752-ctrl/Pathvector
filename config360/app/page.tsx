@@ -1,13 +1,16 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { RULES } from '@/engine/rules';
 import { loadScanData } from '@/components/landing/scan-data';
 import { ScanTheater } from '@/components/landing/scan-theater';
 import { CategoryReel } from '@/components/landing/category-reel';
+import { Magnetic } from '@/components/landing/magnetic';
+import { Ticker } from '@/components/landing/ticker';
+import { SplitReveal } from '@/components/landing/split-reveal';
+import { WorkbenchShot } from '@/components/landing/workbench-shot';
 import type { RuleGroup } from '@/engine/model';
 
-const PRIMARY = 'sweep inline-flex h-12 items-center rounded-md bg-cyan px-6 font-semibold text-on-cyan transition-[color,transform] [--sweep-fill:var(--head)] hover:text-canvas focus-visible:text-canvas active:translate-y-px';
-const GHOST = 'sweep inline-flex h-12 items-center rounded-md border px-6 font-semibold text-head transition-[color,border-color,transform] [--sweep-fill:var(--surface)] hover:border-accent-shape active:translate-y-px';
+const PRIMARY_BTN = 'group sweep relative inline-flex h-14 items-center gap-3 rounded-full bg-cyan px-7 font-semibold text-on-cyan transition-[color] [--sweep-fill:var(--head)] hover:text-canvas focus-visible:text-canvas';
+const GHOST_BTN = 'group sweep relative inline-flex h-14 items-center gap-3 rounded-full border px-7 font-semibold text-head transition-[color,border-color] [--sweep-fill:var(--surface)] hover:border-head';
 
 const GROUPS: { key: RuleGroup; name: string; covers: string }[] = [
   { key: 'NET', name: 'Network operation', covers: 'trunks, VLANs, default routes, duplicate addresses, MTU' },
@@ -17,116 +20,204 @@ const GROUPS: { key: RuleGroup; name: string; covers: string }[] = [
   { key: 'INF', name: 'Infrastructure', covers: 'logging, time, backups, outdated images' },
 ];
 
-function Actions() {
+const TRUST = ['Runs in your browser', 'No agents', 'No account', 'Cisco IOS today', 'Vendor-neutral by design', 'Static analysis only'];
+
+function Arrow() {
   return (
-    <div className="flex flex-wrap gap-3">
-      <Link href="/analyze" className={PRIMARY}>Analyze a file</Link>
-      <Link href="/analyze?sample=1" className={GHOST}>Run this sample</Link>
+    <svg width="18" height="18" viewBox="0 0 18 18" className="transition-transform duration-300 group-hover:translate-x-1" aria-hidden>
+      <path d="M3 9h12M10 4l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Actions({ primary = 'Analyze a file', secondary = 'Run this sample' }: { primary?: string; secondary?: string }) {
+  return (
+    <div className="flex flex-wrap gap-4">
+      <Magnetic strength={0.2}>
+        <Link href="/analyze" className={PRIMARY_BTN}>
+          {primary} <Arrow />
+        </Link>
+      </Magnetic>
+      <Magnetic strength={0.2}>
+        <Link href="/analyze?sample=1" className={GHOST_BTN}>
+          {secondary} <Arrow />
+        </Link>
+      </Magnetic>
     </div>
   );
 }
 
 export default function Landing() {
   const data = loadScanData();
+
   return (
-    <main id="main" className="flex-1">
+    <main id="main" className="relative flex-1 overflow-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Config 360 by PathVector', description: 'Static analysis of Cisco IOS network configurations from Packet Tracer files.' }).replace(/</g, '\\u003c') }}
       />
 
-      {/* THEATER HERO: the page is the product in miniature. */}
-      <section className="page pt-10 pb-16 lg:pt-14">
-        <p className="overline-label mb-4 flex items-center gap-2 text-cyan">
-          <span className="inline-block size-1.5 animate-pulse rounded-full bg-cyan" />
-          Live scan · running on your device
-        </p>
-        <h1 className="max-w-[18ch] text-h1 text-head sm:text-display">
-          Watch your network tell on itself.
-        </h1>
-        <p className="mt-5 max-w-[56ch] text-lede">
-          Open a Packet Tracer file. Config 360 reads each Cisco IOS device, sweeps {RULES.length} checks across it, and shows you the lines behind every finding and the commands that fix them. Below is the sample network, analyzed in real time by the same engine.
-        </p>
-        <div className="mt-8">
-          <Actions />
-        </div>
-        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium text-muted">
-          <li>Runs in your browser</li>
-          <li>No agents, no account</li>
-          <li>Vendor-neutral by design, Cisco IOS today</li>
-        </ul>
-
-        <div className="mt-10">
-          <ScanTheater data={data} />
-        </div>
-      </section>
-
-      {/* The concept carried through: each category is a real finding from the engine. */}
-      <section id="checks" className="border-t scroll-mt-4">
-        <div className="page py-16">
-          <h2 className="text-h1 text-head">{RULES.length} checks. Here are five live ones.</h2>
-          <p className="mt-2 max-w-[60ch]">One real finding from each group, drawn from the sample network above. Every line is quoted from the actual config.</p>
-          <div className="mt-10">
-            <CategoryReel data={data} groups={GROUPS} />
+      {/* HERO. Giant editorial type, one accent, trust ticker along the bottom. */}
+      <section className="grain relative">
+        <div className="page pt-20 pb-24 md:pt-28 md:pb-32">
+          <div className="flex items-center justify-between gap-4 text-cyan">
+            <p className="overline-label flex items-center gap-2">
+              <span className="inline-block size-1.5 animate-pulse rounded-full bg-cyan" />
+              Live scan · running on this device
+            </p>
+            <p className="overline-label hidden text-muted sm:block">V1 · Virtual Edition</p>
           </div>
-          <p className="mt-6 text-xs text-muted">Where a check matches MITRE ATT&CK or CISA/NSA hardening guidance, the finding says which. Config 360 analyzes static configuration only, it does not watch live traffic.</p>
-        </div>
-      </section>
 
-      {/* The full workbench, framed as "the room this scan opens into". */}
-      <section className="border-t">
-        <div className="page py-16">
-          <h2 className="text-h1 text-head">The workbench opens with it already solved.</h2>
-          <p className="mt-2 max-w-[60ch]">You land on an overview, click any node to see its findings, filter by severity, and copy fixes one at a time or as one script. The sample above opens here too.</p>
-          <figure className="mt-10">
-            <div className="relative">
-              <Image src="/shots/workbench-dark.png" alt="The workbench with the sample analyzed: both posture indexes, a map of the network and the worst findings" width={1280} height={800} className="w-full rounded-xl border shadow-[0_0_80px_-20px_rgba(0,200,248,0.25)] light:hidden" loading="eager" />
-              <Image src="/shots/workbench-light.png" alt="The workbench with the sample analyzed: both posture indexes, a map of the network and the worst findings" width={1280} height={800} className="hidden w-full rounded-xl border light:block" loading="eager" />
+          <h1 className="mt-10 max-w-[18ch] text-giant text-head">
+            <SplitReveal>Watch your network</SplitReveal>
+            <br />
+            <SplitReveal delay={0.1}>tell on itself.</SplitReveal>
+          </h1>
+
+          <div className="mt-10 grid grid-cols-1 items-end gap-8 md:grid-cols-[1.5fr_1fr]">
+            <p className="max-w-[46ch] text-lede text-copy">
+              Open a Packet Tracer file. Config 360 reads each Cisco IOS device, sweeps {RULES.length} checks across it, and shows the lines behind every finding and the commands that fix them.
+            </p>
+            <div className="md:justify-self-end">
+              <Actions />
             </div>
-          </figure>
+          </div>
+        </div>
+
+        {/* Trust ticker, bottom rail. */}
+        <div className="border-y py-4">
+          <Ticker>
+            {TRUST.map((t) => (
+              <span key={t} className="overline-label flex items-center gap-10 whitespace-nowrap text-muted">
+                {t}
+                <span aria-hidden className="size-1 rounded-full bg-cyan/50" />
+              </span>
+            ))}
+          </Ticker>
         </div>
       </section>
 
-      <section id="how" className="border-t scroll-mt-4">
-        <div className="page grid grid-cols-1 gap-8 py-16 md:grid-cols-[auto_1fr] md:gap-16">
-          <div>
-            <h2 className="text-h1 text-head">Three moves.</h2>
-            <p className="mt-2 max-w-[42ch]">No setup, no live connection, no account.</p>
+      {/* THE THEATER. Full-width stage with the real scan. */}
+      <section aria-labelledby="scan-title" className="relative">
+        <div className="mx-auto w-full max-w-[1480px] px-6 pt-20 md:px-10">
+          <div className="flex items-end justify-between gap-6 pb-10">
+            <div>
+              <p className="overline-label mb-4">01 · The scan</p>
+              <h2 id="scan-title" className="text-giant text-head"><SplitReveal>The engine, exposed.</SplitReveal></h2>
+            </div>
+            <p className="hidden max-w-[32ch] text-copy md:block">
+              The engine runs on this page, on a made-up network with faults put in on purpose. Every number, every line, every fix is its real output.
+            </p>
           </div>
-          <ol className="flex flex-col divide-y">
+          <ScanTheater data={data} />
+
+          {/* The posture indexes, rendered as display numerals. */}
+          <div className="mt-16 grid grid-cols-2 border-y">
             {[
-              ['Open a file', 'A Packet Tracer .pkt or .pka. It is read in the browser and nothing is sent anywhere.'],
-              ['See what is wrong', 'A health and a security index, a map of the network with the problems marked, and every finding ranked worst first with the offending lines.'],
-              ['Fix it', 'Each finding comes with the commands to run. Copy them one at a time or as one script, and fill in any blanks first.'],
+              { label: 'Health posture', value: data.health, hint: 'Across network operation, control plane, infrastructure.' },
+              { label: 'Security posture', value: data.security, hint: 'Across management plane and access layer. Capped at 50 by one unresolved critical.' },
+            ].map((stat) => (
+              <div key={stat.label} className="group relative px-6 py-10 first:border-r md:px-10 md:py-14">
+                <p className="overline-label">{stat.label}</p>
+                <p className="mt-2 flex items-baseline gap-3">
+                  <span className="text-ultra tabular-nums text-head">{stat.value}</span>
+                  <span className="font-mono text-2xl text-muted">/ 100</span>
+                </p>
+                <p className="mt-4 max-w-[36ch] text-sm text-muted">{stat.hint}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* THE NUMBER. A single moment of pure type. */}
+      <section className="relative">
+        <div className="page grid grid-cols-1 items-end gap-6 py-32 md:grid-cols-[auto_1fr] md:gap-20 md:py-48">
+          <div className="relative">
+            <p className="overline-label mb-6">02 · The reach</p>
+            <p className="text-ultra tabular-nums text-head" aria-label={`${RULES.length} checks`}>{RULES.length}</p>
+          </div>
+          <div className="pb-6 md:pb-12">
+            <p className="max-w-[28ch] text-h2 text-head">
+              checks across routing, switching, management and access.
+            </p>
+            <p className="mt-4 max-w-[42ch] text-copy">
+              Where one matches MITRE ATT&amp;CK or CISA/NSA hardening guidance, the finding says which. Nothing claims a reference it has not earned.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* CATEGORY REEL. Each group with a real finding, as an editorial list. */}
+      <section id="checks" className="scroll-mt-4 border-t">
+        <div className="mx-auto w-full max-w-[1480px] px-6 py-24 md:px-10 md:py-32">
+          <div className="mb-16 flex items-end justify-between gap-6">
+            <h2 className="text-giant text-head"><SplitReveal>Five, picked at random.</SplitReveal></h2>
+            <p className="hidden max-w-[32ch] text-copy md:block">One real finding from each of the five rule groups, drawn from the scan above. Every line is quoted from the actual config.</p>
+          </div>
+          <CategoryReel data={data} groups={GROUPS} />
+        </div>
+      </section>
+
+      {/* THE WORKBENCH. Full-bleed reveal. */}
+      <section className="relative overflow-hidden border-t">
+        <div className="mx-auto w-full max-w-[1480px] px-6 pt-20 md:px-10 md:pt-28">
+          <div className="mb-10 flex items-end justify-between gap-6">
+            <div>
+              <p className="overline-label mb-4">03 · The workbench</p>
+              <h2 className="text-giant text-head"><SplitReveal>Opens with it solved.</SplitReveal></h2>
+            </div>
+            <p className="hidden max-w-[32ch] text-copy md:block">
+              An overview, a map of the network, every finding ranked worst first, and the fix commands by its side. Click any node. Copy any line.
+            </p>
+          </div>
+        </div>
+        <figure className="relative mt-4">
+          <div className="absolute inset-x-0 -top-10 -z-10 h-40 bg-gradient-to-b from-cyan/10 to-transparent blur-3xl" aria-hidden />
+          <WorkbenchShot />
+        </figure>
+      </section>
+
+      {/* THREE MOVES. Minimal, massive. */}
+      <section id="how" className="scroll-mt-4 border-t">
+        <div className="page py-28 md:py-36">
+          <p className="overline-label mb-6">04 · The flow</p>
+          <h2 className="text-giant text-head"><SplitReveal>Three moves.</SplitReveal></h2>
+          <ol className="mt-16 divide-y">
+            {[
+              ['Open', 'A Packet Tracer .pkt or .pka. Read in the browser. Nothing is sent anywhere.'],
+              ['See', 'Posture indexes, a map with the problems marked, every finding ranked worst first, with the lines.'],
+              ['Fix', 'Suggested commands by every finding. Copy one at a time, or the lot as one script.'],
             ].map(([title, text], i) => (
-              <li key={title} className="group flex items-start gap-6 py-6 first:pt-0 last:pb-0">
-                <span className="w-12 shrink-0 font-mono text-3xl font-bold text-cyan tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3 className="text-h3 text-head">{title}</h3>
-                  <p className="mt-2 max-w-[60ch]">{text}</p>
-                </div>
+              <li key={title} className="group grid grid-cols-[auto_1fr] items-baseline gap-6 py-10 md:grid-cols-[auto_1fr_1fr] md:gap-12 md:py-14">
+                <span className="font-mono text-h3 text-muted tabular-nums">0{i + 1}</span>
+                <h3 className="text-giant text-head transition-colors group-hover:text-cyan">{title}.</h3>
+                <p className="max-w-[46ch] text-copy md:pt-6">{text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="border-t">
-        <div className="page py-20 text-center">
-          <h2 className="text-h1 text-head">Point it at a network.</h2>
-          <p className="mx-auto mt-3 max-w-[46ch]">Try the sample again, or open one of your own.</p>
-          <div className="mt-8 flex justify-center">
+      {/* FINAL CTA */}
+      <section className="relative border-t">
+        <div className="page py-32 text-center md:py-44">
+          <p className="overline-label mb-6">Try it</p>
+          <h2 className="mx-auto max-w-[16ch] text-giant text-head"><SplitReveal>Point it at a network.</SplitReveal></h2>
+          <p className="mx-auto mt-6 max-w-[46ch] text-lede text-copy">The sample stays live. Open one of your own when you want to see the real thing.</p>
+          <div className="mt-10 flex justify-center">
             <Actions />
           </div>
         </div>
       </section>
 
       <footer className="border-t">
-        <div className="page flex flex-wrap items-center justify-between gap-4 py-8 text-xs text-muted">
+        <div className="page flex flex-wrap items-center justify-between gap-6 py-10 text-xs text-muted">
           <span className="font-bold text-head">PathVector</span>
-          <span className="flex gap-5">
-            <a href="#checks" className="hover:text-head">What it checks</a>
-            <a href="#how" className="hover:text-head">How it works</a>
+          <span className="flex gap-6">
+            <a href="#checks" className="transition-colors hover:text-head">What it checks</a>
+            <a href="#how" className="transition-colors hover:text-head">How it works</a>
+            <Link href="/analyze" className="transition-colors hover:text-head">Analyze a file</Link>
           </span>
           <span>Config 360 · Virtual Edition</span>
         </div>
