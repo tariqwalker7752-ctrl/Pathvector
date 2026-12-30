@@ -25,8 +25,8 @@ export function ThemeToggle() {
   }
 
   return (
-    <Button variant="ghost" size="icon" onClick={toggle} aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'}>
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden>
+    <Button variant="ghost" size="icon" onClick={toggle} aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'} className="group relative overflow-hidden hover:border-cyan hover:bg-cyan/10 hover:text-cyan">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden className="transition-transform duration-500 group-hover:rotate-180">
         {light ? (
           <path d="M13.5 9.5A5.8 5.8 0 0 1 6.500 2.5a5.8 5.8 0 1 0 7 7Z" strokeLinejoin="round" />
         ) : (

@@ -68,9 +68,8 @@ export default function Landing() {
             <p className="overline-label hidden text-muted sm:block">V1 · Virtual Edition</p>
           </div>
 
-          <h1 className="mt-10 max-w-[18ch] text-giant text-head">
-            <SplitReveal>Watch your network</SplitReveal>
-            <br />
+          <h1 className="mt-10 text-balance text-giant text-head">
+            <SplitReveal>Watch your network</SplitReveal>{' '}
             <SplitReveal delay={0.1}>tell on itself.</SplitReveal>
           </h1>
 
@@ -121,7 +120,7 @@ export default function Landing() {
                 <p className="overline-label">{stat.label}</p>
                 <p className="mt-2 flex items-baseline gap-3">
                   <span className="text-ultra tabular-nums text-head">{stat.value}</span>
-                  <span className="font-mono text-2xl text-muted">/ 100</span>
+                  <span className="font-mono text-lg text-muted sm:text-2xl">/ 100</span>
                 </p>
                 <p className="mt-4 max-w-[36ch] text-sm text-muted">{stat.hint}</p>
               </div>
@@ -130,8 +129,9 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* THE NUMBER. A single moment of pure type. */}
-      <section className="relative">
+      {/* THE NUMBER. A single moment of pure type on a faint grid. */}
+      <section className="relative overflow-hidden">
+        <div aria-hidden className="rule-grid absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(circle_at_30%_50%,black,transparent_70%)]" />
         <div className="page grid grid-cols-1 items-end gap-6 py-32 md:grid-cols-[auto_1fr] md:gap-20 md:py-48">
           <div className="relative">
             <p className="overline-label mb-6">02 · The reach</p>
@@ -200,7 +200,8 @@ export default function Landing() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="relative border-t">
+      <section className="relative overflow-hidden border-t">
+        <div aria-hidden className="rule-grid absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
         <div className="page py-32 text-center md:py-44">
           <p className="overline-label mb-6">Try it</p>
           <h2 className="mx-auto max-w-[16ch] text-giant text-head"><SplitReveal>Point it at a network.</SplitReveal></h2>

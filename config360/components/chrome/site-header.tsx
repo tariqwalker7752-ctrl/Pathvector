@@ -1,6 +1,18 @@
 import Link from "next/link";
 import { ThemeToggle } from "./theme-toggle";
 
+/** Header link with a 44px touch target and an underline that draws in on hover. */
+function HeaderLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="group relative hidden h-11 items-center px-1 text-copy transition-colors hover:text-head md:inline-flex">
+      <span className="relative">
+        {children}
+        <span aria-hidden className="absolute inset-x-0 -bottom-1 h-px origin-left scale-x-0 bg-accent-shape transition-transform duration-300 group-hover:scale-x-100" />
+      </span>
+    </Link>
+  );
+}
+
 function Mark() {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden className="text-accent-shape">
@@ -20,15 +32,9 @@ export function SiteHeader() {
           <span className="overline-label hidden sm:inline">Config 360</span>
         </Link>
         <nav className="flex items-center gap-4 sm:gap-6">
-          <Link href="/#how" className="hidden py-2 text-copy underline decoration-transparent underline-offset-8 transition-colors hover:text-head hover:decoration-accent-shape md:inline">
-            How it works
-          </Link>
-          <Link href="/#checks" className="hidden py-2 text-copy underline decoration-transparent underline-offset-8 transition-colors hover:text-head hover:decoration-accent-shape md:inline">
-            What it checks
-          </Link>
-          <Link href="/analyze" className="py-2 text-copy underline decoration-transparent underline-offset-8 transition-colors hover:text-head hover:decoration-accent-shape">
-            Analyze a file
-          </Link>
+          <HeaderLink href="/#how">How it works</HeaderLink>
+          <HeaderLink href="/#checks">What it checks</HeaderLink>
+          <HeaderLink href="/analyze">Analyze a file</HeaderLink>
           <ThemeToggle />
         </nav>
       </div>

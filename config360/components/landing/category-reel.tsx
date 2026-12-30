@@ -14,6 +14,9 @@ import type { ScanData } from './scan-data';
 const SEV_HEX: Record<Severity, string> = {
   critical: 'var(--crit)', high: 'var(--high)', medium: 'var(--med)', low: 'var(--low)', info: 'var(--info)',
 };
+const SEV_TEXT: Record<Severity, string> = {
+  critical: 'var(--crit-text)', high: 'var(--high-text)', medium: 'var(--med-text)', low: 'var(--low-text)', info: 'var(--info-text)',
+};
 
 export function CategoryReel({ data, groups }: { data: ScanData; groups: { key: RuleGroup; name: string; covers: string }[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -55,7 +58,7 @@ export function CategoryReel({ data, groups }: { data: ScanData; groups: { key: 
           {finding && (
             <div className="mt-5 flex-1">
               <div className="flex items-center gap-2 text-xs">
-                <span className="rounded-full border px-2 py-0.5 font-bold uppercase tracking-wide" style={{ color: SEV_HEX[finding.severity], borderColor: SEV_HEX[finding.severity] }}>{finding.severity}</span>
+                <span className="rounded-full border px-2 py-0.5 font-bold uppercase tracking-wide" style={{ color: SEV_TEXT[finding.severity], borderColor: SEV_HEX[finding.severity] }}>{finding.severity}</span>
                 <span className="font-mono text-muted">{finding.id}</span>
               </div>
               <p className="mt-2 text-sm font-semibold text-head">{finding.title}</p>

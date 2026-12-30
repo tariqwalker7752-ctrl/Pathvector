@@ -23,6 +23,10 @@ const ROLE_ICON: Record<string, string> = {
 const SEV_HEX: Record<Severity, string> = {
   critical: 'var(--crit)', high: 'var(--high)', medium: 'var(--med)', low: 'var(--low)', info: 'var(--info)',
 };
+/** Text-safe severity colour that passes 4.5:1 on inset/surface. */
+const SEV_TEXT: Record<Severity, string> = {
+  critical: 'var(--crit-text)', high: 'var(--high-text)', medium: 'var(--med-text)', low: 'var(--low-text)', info: 'var(--info-text)',
+};
 
 const SEV_ORDER: Severity[] = ['critical', 'high', 'medium', 'low', 'info'];
 
@@ -155,7 +159,7 @@ export function ScanTheater({ data }: { data: ScanData }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs text-muted">{b.name}</span>
-                  <span className="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide" style={{ color: SEV_HEX[b.topFinding!.severity], borderColor: SEV_HEX[b.topFinding!.severity] }}>
+                  <span className="rounded-full border px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide" style={{ color: SEV_TEXT[b.topFinding!.severity], borderColor: SEV_HEX[b.topFinding!.severity] }}>
                     {b.topFinding!.severity}
                   </span>
                 </div>

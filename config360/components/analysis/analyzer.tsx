@@ -108,6 +108,21 @@ export function Analyzer() {
         </p>
       )}
       <p className="mt-4 text-center text-xs text-muted">Your configs never leave your browser.</p>
+
+      <section className="mt-16 grid grid-cols-1 gap-8 border-t pt-10 sm:grid-cols-3">
+        <div>
+          <p className="overline-label mb-2">What it reads</p>
+          <p className="text-sm">Cisco Packet Tracer <code className="font-mono text-head">.pkt</code> and <code className="font-mono text-head">.pka</code> files. Each device's running-config is parsed into a vendor-neutral model.</p>
+        </div>
+        <div>
+          <p className="overline-label mb-2">What it looks for</p>
+          <p className="text-sm">37 checks across routing, switching, management and access. Each finding quotes the lines behind it, with the severity and a suggested fix.</p>
+        </div>
+        <div>
+          <p className="overline-label mb-2">What it leaves alone</p>
+          <p className="text-sm">The file is read by a worker in this browser. No upload, no account, no connection to a live device. Analysis is static.</p>
+        </div>
+      </section>
     </main>
   );
 }
