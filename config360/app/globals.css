@@ -137,6 +137,18 @@
   }
 }
 
+/* The workbench has its own header strip. */
+body:has([data-workbench]) [data-site-header] {
+  display: none;
+}
+
+@media print {
+  body {
+    background: white;
+    min-height: 0;
+  }
+}
+
 @layer base {
   * {
     @apply border-edge;

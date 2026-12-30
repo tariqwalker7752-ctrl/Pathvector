@@ -12,7 +12,7 @@ function Mark() {
 
 export function SiteHeader() {
   return (
-    <header className="border-b print:hidden">
+    <header data-site-header className="border-b print:hidden">
       <div className="page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 text-lede font-bold text-head">
           <Mark />

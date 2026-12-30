@@ -1,11 +1,13 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { Finding, Network } from '@/engine/model';
+import { SEVERITIES } from '@/engine/report/group';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { SEVERITY_STYLE, SeverityDot } from '@/components/ui/severity-pill';
+import { SEVERITY_STYLE, SeverityDot, SeverityPill } from '@/components/ui/severity-pill';
 import { buildDiagram, shortPort, type Node } from './topology-model';
+import type { Workbench } from './workbench';
+import { matches, rows } from './workbench-model';
 
 const NEUTRAL = 'var(--info)';
 const ZOOMS = [1, 1.5, 2, 3];
@@ -27,45 +29,35 @@ function describe(node: Node) {
   return `${node.name}: ${node.role}, ${node.findings} findings${node.worst ? `, worst ${node.worst}` : ''}`;
 }
 
-export function Topology({
-  network,
-  findings,
-  device,
-  onDevice,
+/** The map itself. Severity, score and category filters decide the ring colours. */
+export function Diagram({
+  bench,
+  onSelect,
+  zoom = 1,
+  compact = false,
 }: {
-  network: Network;
-  findings: Finding[];
-  device: string | null;
-  onDevice: (id: string | null) => void;
+  bench: Workbench;
+  onSelect: (id: string | null) => void;
+  zoom?: number;
+  compact?: boolean;
 }) {
-  const { nodes, edges, box } = useMemo(() => buildDiagram(network, findings), [network, findings]);
+  const { analysis, items, filter } = bench;
+  const { nodes, edges, box } = useMemo(() => {
+    const shown = items.filter((i) => matches(i.finding, { ...filter, device: null })).map((i) => i.finding);
+    return buildDiagram(analysis.network, shown);
+  }, [analysis, items, filter]);
   const [hover, setHover] = useState<string | null>(null);
-  const [level, setLevel] = useState(0);
-  const zoom = ZOOMS[level];
   const byId = new Map(nodes.map((n) => [n.id, n]));
-  const focus = hover ?? device;
+  const device = filter.device;
+  const focus = hover ?? (compact ? null : device);
 
   return (
-    <section className="mt-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-h2 text-head">Topology</h2>
-        <p className="text-xs text-muted">Hover a device to see its ports. Select it to filter the findings.</p>
-        <div className="ml-auto flex items-center gap-1" role="group" aria-label="Zoom">
-          <Button variant="ghost" size="icon" aria-label="Zoom out" disabled={level === 0} onClick={() => setLevel(level - 1)}>
-            −
-          </Button>
-          <span className="w-12 text-center font-mono text-xs text-muted">{zoom * 100}%</span>
-          <Button variant="ghost" size="icon" aria-label="Zoom in" disabled={level === ZOOMS.length - 1} onClick={() => setLevel(level + 1)}>
-            +
-          </Button>
-        </div>
-      </div>
-      <Card className="mt-3 max-h-[34rem] overflow-auto bg-inset">
+    <div className="h-full w-full overflow-auto">
         <svg
           viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
-          // Zooming widens the drawing; the box around it scrolls.
-          className={`mx-auto block min-w-[36rem] ${zoom === 1 ? 'max-h-[33.5rem]' : ''}`}
-          style={{ width: `${zoom * 100}%` }}
+          // At 1 the whole map fits its box; zooming makes it bigger than the box, which then scrolls.
+          className="block"
+          style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
           role="group"
           aria-label="Network diagram"
         >
@@ -83,9 +75,7 @@ export function Topology({
           })}
           {nodes.map((node) => {
             const selected = device === node.id;
-            // Only devices with findings can filter the list.
-            const selectable = node.findings > 0;
-            const toggle = () => selectable && onDevice(selected ? null : node.id);
+            const toggle = () => onSelect(selected ? null : node.id);
             return (
               <g
                 key={node.id}
@@ -93,9 +83,8 @@ export function Topology({
                 role="button"
                 tabIndex={0}
                 aria-pressed={selected}
-                aria-disabled={!selectable}
                 aria-label={describe(node)}
-                className={`group outline-none ${selectable ? 'cursor-pointer' : ''}`}
+                className="group cursor-pointer outline-none"
                 onClick={toggle}
                 onKeyDown={(e) => {
                   if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -160,17 +149,106 @@ export function Topology({
               }),
             )}
         </svg>
-      </Card>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-        <li>Ring colour: worst finding</li>
-        {(['critical', 'high', 'medium', 'low', 'info'] as const).map((s) => (
-          <li key={s} className="flex items-center gap-1 capitalize">
-            <SeverityDot severity={s} />
-            {s}
-          </li>
-        ))}
-        <li>Dashed: no configuration to analyze</li>
-      </ul>
-    </section>
+    </div>
+  );
+}
+
+function DevicePanel({ bench }: { bench: Workbench }) {
+  const { analysis, items, filter, setFilter, go, setOpenRule } = bench;
+  const device = analysis.network.devices.find((d) => d.id === filter.device);
+  if (!device) {
+    return <p className="text-muted">Select a device on the map to see its findings.</p>;
+  }
+  const found = rows(
+    items.filter((i) => matches(i.finding, filter)),
+    'severity',
+  );
+  return (
+    <>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-h3 break-all text-head">{device.name}</h3>
+          <p className="font-mono text-xs text-muted">
+            {[device.role, device.model].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={() => setFilter({ device: null })}>
+          Close
+        </Button>
+      </div>
+      {!device.hasConfig ? (
+        <p className="mt-3">This device has no configuration to analyze.</p>
+      ) : found.length === 0 ? (
+        <p className="mt-3">No findings match on this device.</p>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {found.map((row) => (
+            <li key={row.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenRule(row.id);
+                  go('findings');
+                }}
+                className="w-full rounded-md border bg-canvas px-3 py-2 text-left transition-colors hover:border-accent-shape"
+              >
+                <SeverityPill severity={row.severity} />
+                <span className="mt-1 block font-medium text-head">{row.title}</span>
+                <span className="font-mono text-xs text-muted">{row.id}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export function TopologyView({ bench }: { bench: Workbench }) {
+  const { filter, setFilter } = bench;
+  const [level, setLevel] = useState(0);
+  const zoom = ZOOMS[level];
+
+  return (
+    <div className="flex h-full min-h-[32rem] flex-col gap-3 lg:min-h-0">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h2 className="text-h2 text-head">Topology</h2>
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Filter the map by severity">
+          {SEVERITIES.map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={filter.severity === s}
+              onClick={() => setFilter({ severity: filter.severity === s ? null : s })}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs capitalize ${filter.severity === s ? 'border-accent-shape text-head' : 'border-transparent text-muted hover:border-edge'}`}
+            >
+              <SeverityDot severity={s} />
+              {s}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-1" role="group" aria-label="Zoom">
+          <Button variant="ghost" size="icon" aria-label="Zoom out" disabled={level === 0} onClick={() => setLevel(level - 1)}>
+            −
+          </Button>
+          <span className="w-12 text-center font-mono text-xs text-muted">{zoom * 100}%</span>
+          <Button variant="ghost" size="icon" aria-label="Zoom in" disabled={level === ZOOMS.length - 1} onClick={() => setLevel(level + 1)}>
+            +
+          </Button>
+          <Button variant="ghost" size="sm" disabled={level === 0} onClick={() => setLevel(0)}>
+            Fit
+          </Button>
+        </div>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
+        <Card className="h-[28rem] min-h-0 bg-inset lg:h-auto lg:flex-1">
+          <Diagram bench={bench} zoom={zoom} onSelect={(id) => setFilter({ device: id })} />
+        </Card>
+        <Card className="overflow-auto p-4 lg:w-80" aria-live="polite">
+          <DevicePanel bench={bench} />
+        </Card>
+      </div>
+      <p className="text-xs text-muted">Hover a device to see its ports. Ring colour is its worst finding. Dashed devices have no configuration to analyze.</p>
+    </div>
   );
 }

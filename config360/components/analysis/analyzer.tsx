@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Analysis } from '@/engine/analyze';
-import { Results } from './results';
+import { WorkbenchShell } from './workbench';
 import type { WorkerReply } from './worker';
 
 type State =
@@ -36,7 +36,7 @@ export function Analyzer() {
   }
 
   if (state.status === 'done') {
-    return <Results file={state.file} analysis={state.analysis} onReset={() => setState({ status: 'idle' })} />;
+    return <WorkbenchShell file={state.file} analysis={state.analysis} onReset={() => setState({ status: 'idle' })} />;
   }
 
   return (
