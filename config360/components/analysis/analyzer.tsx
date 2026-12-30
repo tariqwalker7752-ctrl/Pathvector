@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Analysis } from '@/engine/analyze';
 import { WorkbenchShell } from './workbench';
@@ -35,12 +35,31 @@ export function Analyzer() {
     worker.postMessage(buffer, [buffer]);
   }
 
+  async function openSample() {
+    try {
+      const response = await fetch('/sample.pkt');
+      if (!response.ok) throw new Error();
+      await open(new File([await response.arrayBuffer()], 'sample-network.pkt'));
+    } catch {
+      setState({ status: 'idle', error: 'The sample could not be loaded. Try again, or choose your own file.' });
+    }
+  }
+
+  // The landing page's "See a sample" arrives here with ?sample=1.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current || !new URLSearchParams(window.location.search).has('sample')) return;
+    asked.current = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    void openSample();
+  });
+
   if (state.status === 'done') {
     return <WorkbenchShell file={state.file} analysis={state.analysis} onReset={() => setState({ status: 'idle' })} />;
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-16">
+    <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-6 py-16">
       <h1 className="text-h1 text-head">Analyze a file</h1>
       <p className="mt-3 text-lede">Finds misconfigurations and security exposures in a network file, with the evidence and the fix.</p>
 
@@ -66,6 +85,9 @@ export function Analyzer() {
             <p className="text-head">Drop a Packet Tracer file here</p>
             <Button size="lg" className="mt-4" onClick={() => input.current?.click()}>
               Choose file
+            </Button>
+            <Button size="lg" variant="ghost" className="mt-4 ml-3" onClick={() => void openSample()}>
+              Try a sample
             </Button>
             <input
               ref={input}

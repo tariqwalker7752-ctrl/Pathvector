@@ -7,8 +7,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "border-transparent bg-cyan text-on-cyan hover:bg-[color-mix(in_oklab,var(--cyan),white_22%)]",
-        ghost: "bg-transparent text-head hover:border-accent-shape",
+        primary: "sweep border-transparent bg-cyan text-on-cyan [--sweep-fill:var(--head)] hover:text-canvas focus-visible:text-canvas",
+        ghost: "bg-transparent text-head hover:border-accent-shape hover:bg-surface",
       },
       size: {
         sm: "h-8 px-3 text-xs",

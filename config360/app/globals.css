@@ -60,6 +60,8 @@
   color-scheme: light;
 }
 
+@custom-variant light (&:where([data-theme="light"] *));
+
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -125,6 +127,26 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--link);
+}
+
+/* Hover fill: a sheet slides across the control, then its text inverts. */
+@utility sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sweep-fill, var(--head));
+    transform: translateX(-101%);
+    transition: transform 200ms ease-out;
+  }
+  &:hover::before,
+  &:focus-visible::before {
+    transform: translateX(0);
+  }
 }
 
 @utility page {
