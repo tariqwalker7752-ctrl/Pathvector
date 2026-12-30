@@ -1,128 +1,121 @@
-import Image from "next/image";
-import Link from "next/link";
-import { CHECK_COUNT, checksIn, heroExample } from "@/components/landing/example";
-import { HeroDemo } from "@/components/landing/hero-demo";
-import { DrawRules } from "@/components/landing/reveal";
+import Image from 'next/image';
+import Link from 'next/link';
+import { RULES } from '@/engine/rules';
+import { loadScanData } from '@/components/landing/scan-data';
+import { ScanTheater } from '@/components/landing/scan-theater';
+import { CategoryReel } from '@/components/landing/category-reel';
+import type { RuleGroup } from '@/engine/model';
 
-const PRIMARY = "sweep inline-flex h-11 items-center rounded-md bg-cyan px-5 font-semibold text-on-cyan transition-[color,transform] [--sweep-fill:var(--head)] hover:text-canvas focus-visible:text-canvas active:translate-y-px";
-const GHOST = "sweep inline-flex h-11 items-center rounded-md border px-5 font-semibold text-head transition-[color,border-color,transform] [--sweep-fill:var(--surface)] hover:border-accent-shape active:translate-y-px";
+const PRIMARY = 'sweep inline-flex h-12 items-center rounded-md bg-cyan px-6 font-semibold text-on-cyan transition-[color,transform] [--sweep-fill:var(--head)] hover:text-canvas focus-visible:text-canvas active:translate-y-px';
+const GHOST = 'sweep inline-flex h-12 items-center rounded-md border px-6 font-semibold text-head transition-[color,border-color,transform] [--sweep-fill:var(--surface)] hover:border-accent-shape active:translate-y-px';
 
-const STEPS = [
-  { title: "Open a topology", text: "A Packet Tracer .pkt or .pka file. It is read in your browser, and nothing is sent anywhere." },
-  { title: "See what is wrong", text: "A health and a security index, a map of the network with the problems marked, and every finding ranked worst first with the offending lines." },
-  { title: "Fix it", text: "Each finding comes with suggested commands. Copy them one at a time or as one script, and fill in any blanks first." },
+const GROUPS: { key: RuleGroup; name: string; covers: string }[] = [
+  { key: 'NET', name: 'Network operation', covers: 'trunks, VLANs, default routes, duplicate addresses, MTU' },
+  { key: 'MGT', name: 'Management plane', covers: 'Telnet, SNMP, AAA, VTY access, passwords' },
+  { key: 'ACC', name: 'Access layer', covers: 'port security, DHCP snooping, ARP inspection' },
+  { key: 'CTL', name: 'Control plane', covers: 'routing authentication, policing, proxy ARP' },
+  { key: 'INF', name: 'Infrastructure', covers: 'logging, time, backups, outdated images' },
 ];
-
-const GROUPS = [
-  { key: "NET", name: "Network operation", covers: "trunks, VLANs, default routes, duplicate addresses, MTU" },
-  { key: "MGT", name: "Management plane", covers: "Telnet, SNMP, AAA, VTY access, passwords" },
-  { key: "ACC", name: "Access layer", covers: "port security, DHCP snooping, ARP inspection" },
-  { key: "CTL", name: "Control plane", covers: "routing authentication, policing, proxy ARP" },
-  { key: "INF", name: "Infrastructure", covers: "logging, time, backups, outdated images" },
-] as const;
 
 function Actions() {
   return (
     <div className="flex flex-wrap gap-3">
-      <Link href="/analyze" className={PRIMARY}>
-        Analyze a file
-      </Link>
-      <Link href="/analyze?sample=1" className={GHOST}>
-        See a sample
-      </Link>
+      <Link href="/analyze" className={PRIMARY}>Analyze a file</Link>
+      <Link href="/analyze?sample=1" className={GHOST}>Run this sample</Link>
     </div>
   );
 }
 
 export default function Landing() {
-  const { lines, flagged, finding, fix } = heroExample();
+  const data = loadScanData();
   return (
     <main id="main" className="flex-1">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "Config 360 by PathVector",
-            description: "Static analysis of Cisco IOS network configurations from Packet Tracer files.",
-          }).replace(/</g, "\\u003c"),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Config 360 by PathVector', description: 'Static analysis of Cisco IOS network configurations from Packet Tracer files.' }).replace(/</g, '\\u003c') }}
       />
-      <div className="page grid grid-cols-1 items-center gap-8 py-8 lg:grid-cols-2 lg:gap-14 lg:py-16">
-        <div>
-          <h1 className="text-h1 text-head sm:text-display">See what&apos;s wrong with your network before it bites.</h1>
-          <p className="mt-5 max-w-[46ch] text-lede">
-            Open a Packet Tracer file. Config 360 reads each Cisco IOS device, finds misconfigurations and security gaps, and shows you the lines and the fix.
-          </p>
-          <div className="mt-8">
-            <Actions />
-          </div>
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium text-muted">
-            <li>Runs in your browser</li>
-            <li>No agents, no account</li>
-            <li>Vendor-neutral by design, Cisco IOS today</li>
-          </ul>
-        </div>
-        <HeroDemo lines={lines} flagged={flagged} severity={finding.severity} title={finding.title} description={finding.description} fix={fix} />
-      </div>
 
-      <div className="border-y">
-        <ul className="page flex flex-wrap justify-center gap-x-10 gap-y-2 py-6 text-muted">
-          <li>
-            Your configs <b className="font-semibold text-head">never leave your browser</b>
-          </li>
-          <li>
-            <b className="font-semibold text-head">{CHECK_COUNT} checks</b> across routing, switching, management and access
-          </li>
-          <li>
-            Findings quote <b className="font-semibold text-head">the lines behind them</b>
-          </li>
-        </ul>
-      </div>
-
-      <section id="how" className="page scroll-mt-4 py-16">
-        <h2 className="text-h1 text-head">From a file to a fix in three moves.</h2>
-        <p className="mt-2 max-w-[52ch]">No setup, no connection to a live network, and no account to try it.</p>
-        <DrawRules className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title}>
-              <span data-rule aria-hidden className="block h-0.5 bg-accent-shape" />
-              <p className="mt-4 font-mono text-xs text-muted">Step {i + 1}</p>
-              <h3 className="mt-2 text-h3 text-head">{step.title}</h3>
-              <p className="mt-2">{step.text}</p>
-            </li>
-          ))}
-        </DrawRules>
-        <figure className="mt-12">
-          <Image src="/shots/workbench-dark.png" alt="The workbench on the sample network: both posture indexes, category scores, a network map and the worst findings" width={1280} height={800} className="w-full rounded-lg border light:hidden" loading="eager" />
-          <Image src="/shots/workbench-light.png" alt="The workbench on the sample network: both posture indexes, category scores, a network map and the worst findings" width={1280} height={800} className="hidden w-full rounded-lg border light:block" />
-          <figcaption className="mt-3 text-xs text-muted">The workbench, showing the sample network. It is made up, with faults put in on purpose.</figcaption>
-        </figure>
-      </section>
-
-      <section id="checks" className="page scroll-mt-4 pb-20">
-        <h2 className="text-h1 text-head">It reads the config the way a reviewer would.</h2>
-        <p className="mt-2 max-w-[60ch]">
-          {CHECK_COUNT} checks, grouped by the part of the network they protect. Where one matches MITRE ATT&amp;CK or CISA/NSA hardening guidance, the finding says which.
+      {/* THEATER HERO: the page is the product in miniature. */}
+      <section className="page pt-10 pb-16 lg:pt-14">
+        <p className="overline-label mb-4 flex items-center gap-2 text-cyan">
+          <span className="inline-block size-1.5 animate-pulse rounded-full bg-cyan" />
+          Live scan · running on your device
         </p>
-        <dl className="mt-8 grid grid-cols-1 gap-x-14 md:grid-cols-2">
-          {GROUPS.map((group) => (
-            <div key={group.key} className="flex items-baseline gap-4 border-b py-4">
-              <dt className="w-36 shrink-0 font-semibold text-head">{group.name}</dt>
-              <dd className="flex-1 text-muted">{group.covers}</dd>
-              <dd className="font-mono text-xs text-head">{checksIn(group.key)}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-4 text-xs text-muted">Config 360 analyzes static configuration only. It does not watch live traffic.</p>
+        <h1 className="max-w-[18ch] text-h1 text-head sm:text-display">
+          Watch your network tell on itself.
+        </h1>
+        <p className="mt-5 max-w-[56ch] text-lede">
+          Open a Packet Tracer file. Config 360 reads each Cisco IOS device, sweeps {RULES.length} checks across it, and shows you the lines behind every finding and the commands that fix them. Below is the sample network, analyzed in real time by the same engine.
+        </p>
+        <div className="mt-8">
+          <Actions />
+        </div>
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium text-muted">
+          <li>Runs in your browser</li>
+          <li>No agents, no account</li>
+          <li>Vendor-neutral by design, Cisco IOS today</li>
+        </ul>
+
+        <div className="mt-10">
+          <ScanTheater data={data} />
+        </div>
       </section>
 
-      <section className="border-t py-16 text-center">
-        <div className="page">
+      {/* The concept carried through: each category is a real finding from the engine. */}
+      <section id="checks" className="border-t scroll-mt-4">
+        <div className="page py-16">
+          <h2 className="text-h1 text-head">{RULES.length} checks. Here are five live ones.</h2>
+          <p className="mt-2 max-w-[60ch]">One real finding from each group, drawn from the sample network above. Every line is quoted from the actual config.</p>
+          <div className="mt-10">
+            <CategoryReel data={data} groups={GROUPS} />
+          </div>
+          <p className="mt-6 text-xs text-muted">Where a check matches MITRE ATT&CK or CISA/NSA hardening guidance, the finding says which. Config 360 analyzes static configuration only, it does not watch live traffic.</p>
+        </div>
+      </section>
+
+      {/* The full workbench, framed as "the room this scan opens into". */}
+      <section className="border-t">
+        <div className="page py-16">
+          <h2 className="text-h1 text-head">The workbench opens with it already solved.</h2>
+          <p className="mt-2 max-w-[60ch]">You land on an overview, click any node to see its findings, filter by severity, and copy fixes one at a time or as one script. The sample above opens here too.</p>
+          <figure className="mt-10">
+            <div className="relative">
+              <Image src="/shots/workbench-dark.png" alt="The workbench with the sample analyzed: both posture indexes, a map of the network and the worst findings" width={1280} height={800} className="w-full rounded-xl border shadow-[0_0_80px_-20px_rgba(0,200,248,0.25)] light:hidden" loading="eager" />
+              <Image src="/shots/workbench-light.png" alt="The workbench with the sample analyzed: both posture indexes, a map of the network and the worst findings" width={1280} height={800} className="hidden w-full rounded-xl border light:block" loading="eager" />
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section id="how" className="border-t scroll-mt-4">
+        <div className="page grid grid-cols-1 gap-8 py-16 md:grid-cols-[auto_1fr] md:gap-16">
+          <div>
+            <h2 className="text-h1 text-head">Three moves.</h2>
+            <p className="mt-2 max-w-[42ch]">No setup, no live connection, no account.</p>
+          </div>
+          <ol className="flex flex-col divide-y">
+            {[
+              ['Open a file', 'A Packet Tracer .pkt or .pka. It is read in the browser and nothing is sent anywhere.'],
+              ['See what is wrong', 'A health and a security index, a map of the network with the problems marked, and every finding ranked worst first with the offending lines.'],
+              ['Fix it', 'Each finding comes with the commands to run. Copy them one at a time or as one script, and fill in any blanks first.'],
+            ].map(([title, text], i) => (
+              <li key={title} className="group flex items-start gap-6 py-6 first:pt-0 last:pb-0">
+                <span className="w-12 shrink-0 font-mono text-3xl font-bold text-cyan tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="text-h3 text-head">{title}</h3>
+                  <p className="mt-2 max-w-[60ch]">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="border-t">
+        <div className="page py-20 text-center">
           <h2 className="text-h1 text-head">Point it at a network.</h2>
-          <p className="mx-auto mt-3 max-w-[46ch]">Try the sample, or open one of your own.</p>
-          <div className="mt-7 flex justify-center">
+          <p className="mx-auto mt-3 max-w-[46ch]">Try the sample again, or open one of your own.</p>
+          <div className="mt-8 flex justify-center">
             <Actions />
           </div>
         </div>
@@ -132,8 +125,8 @@ export default function Landing() {
         <div className="page flex flex-wrap items-center justify-between gap-4 py-8 text-xs text-muted">
           <span className="font-bold text-head">PathVector</span>
           <span className="flex gap-5">
-            <a href="#how" className="inline-block py-2 hover:text-head">How it works</a>
-            <a href="#checks" className="inline-block py-2 hover:text-head">What it checks</a>
+            <a href="#checks" className="hover:text-head">What it checks</a>
+            <a href="#how" className="hover:text-head">How it works</a>
           </span>
           <span>Config 360 · Virtual Edition</span>
         </div>
