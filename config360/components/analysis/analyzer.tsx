@@ -115,7 +115,7 @@ export function Analyzer() {
           {state.error}
         </p>
       )}
-      <p className="mt-4 text-center text-xs text-muted">Your configs never leave your browser.</p>
+      <p className="mt-4 text-center text-xs text-muted">Your config file never leaves your browser. The optional AI brief sends only the masked findings, if you enable it.</p>
 
       <section className="mt-16 grid grid-cols-1 gap-8 border-t pt-10 sm:grid-cols-3">
         <div>
@@ -128,7 +128,7 @@ export function Analyzer() {
         </div>
         <div>
           <p className="overline-label mb-2">What it leaves alone</p>
-          <p className="text-sm">The file is read by a worker in this browser. No upload, no account, no connection to a live device. Analysis is static.</p>
+          <p className="text-sm">The file is read by a worker in this browser. No file upload, no account, no connection to a live device. Analysis is static.</p>
         </div>
       </section>
     </main>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CodeBlock } from '@/components/ui/code-block';
 import { Input, Select } from '@/components/ui/input';
 import { SeverityPill } from '@/components/ui/severity-pill';
+import { AiBrief } from './ai-brief';
 import type { Workbench } from './workbench';
 import { buckets, search, type GroupBy, type Item, type Row, type SortBy } from './workbench-model';
 
@@ -64,6 +65,9 @@ function Case({ item, bench }: { item: Item; bench: Workbench }) {
           </div>
           <CodeBlock className="mt-1">{finding.fixCommands.join('\n')}</CodeBlock>
         </div>
+      </div>
+      <div className="mt-3">
+        <AiBrief findings={[finding]} name={name} label="Explain with Vemo" />
       </div>
     </li>
   );

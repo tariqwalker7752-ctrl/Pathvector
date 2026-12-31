@@ -7,6 +7,7 @@ import { PILL, SEVERITY_STYLE, SeverityDot, SeverityPill } from '@/components/ui
 import type { RuleGroup } from '@/engine/model';
 import { SEVERITIES } from '@/engine/report/group';
 import type { Score, ScoreName } from '@/engine/scoring';
+import { AiBrief } from './ai-brief';
 import { Diagram } from './topology';
 import type { Workbench } from './workbench';
 import { CATEGORY, NO_FILTER, rows } from './workbench-model';
@@ -96,6 +97,12 @@ export function Overview({ bench }: { bench: Workbench }) {
           );
         })}
       </div>
+
+      <section>
+        <h2 className="text-h3 text-head">Security brief</h2>
+        <p className="mt-1 mb-2 text-xs text-muted">Optional. Vemo puts the worst findings shown here into plain language and orders them.</p>
+        <AiBrief key={visible.map((i) => i.key).join()} findings={rows(visible, 'severity').map((r) => r.cases[0])} name={bench.name} label="Write my security brief" />
+      </section>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section>

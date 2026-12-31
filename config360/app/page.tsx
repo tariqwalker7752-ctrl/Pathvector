@@ -22,7 +22,7 @@ const GROUPS: { key: RuleGroup; name: string; covers: string }[] = [
   { key: 'INF', name: 'Infrastructure', covers: 'logging, time, backups, outdated images' },
 ];
 
-const TRUST = ['Runs in your browser', 'No agents', 'No account', 'Cisco IOS today', 'Vendor-neutral by design', 'Static analysis only'];
+const TRUST = ['Your file stays in your browser', 'AI brief is opt-in', 'No agents', 'No account', 'Cisco IOS today', 'Vendor-neutral by design', 'Static analysis only'];
 
 function Arrow() {
   return (
@@ -187,7 +187,7 @@ export default function Landing() {
           <h2 className="text-giant text-head"><SplitReveal>Three moves.</SplitReveal></h2>
           <ol className="mt-16 divide-y">
             {[
-              ['Open', 'A Packet Tracer .pkt or .pka. Read in the browser. Nothing is sent anywhere.'],
+              ['Open', 'A Packet Tracer .pkt or .pka, read in your browser. The file never leaves it.'],
               ['See', 'Posture indexes, a map with the problems marked, every finding ranked worst first, with the lines.'],
               ['Fix', 'Suggested commands by every finding. Copy one at a time, or the lot as one script.'],
             ].map(([title, text], i) => (
