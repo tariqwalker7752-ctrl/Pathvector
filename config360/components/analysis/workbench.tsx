@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ThemeToggle } from '@/components/chrome/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { SEVERITY_STYLE } from '@/components/ui/severity-pill';
 import type { Analysis } from '@/engine/analyze';
@@ -12,7 +11,6 @@ import { Fixes } from './fixes';
 import { Overview } from './overview';
 import { TopologyView } from './topology';
 import { CATEGORY, matches, NO_FILTER, rescore, toItems, type Filter, type Item, type Section } from './workbench-model';
-import { asset } from '@/lib/site';
 
 const SECTIONS: { id: Section; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -97,13 +95,10 @@ export function WorkbenchShell({ file, analysis, onReset }: { file: string; anal
 
   return (
     <>
-      <div data-workbench className="flex h-dvh flex-col overflow-hidden print:hidden">
+      <div data-workbench className="flex h-[calc(100dvh-4.0625rem)] flex-col overflow-hidden print:hidden">
         <header className="flex flex-wrap items-center gap-3 border-b px-4 py-2">
           <div className="mr-auto min-w-0">
-            <p className="overline-label flex items-center gap-1.5">
-              <img src={asset("/logo.png")} alt="PathVector" width={14} height={14} />
-              VE · Virtual Edition
-            </p>
+            <p className="overline-label">Current analysis</p>
             <h1 className="truncate text-lede font-semibold text-head">{file}</h1>
           </div>
           <HeaderScore label="Health" score="health" now={analysis.scores.health?.score} simulated={simulated?.health?.score} onClick={showScore} />
@@ -111,7 +106,6 @@ export function WorkbenchShell({ file, analysis, onReset }: { file: string; anal
           <Button variant="ghost" size="sm" onClick={onReset}>
             Analyze another file
           </Button>
-          <ThemeToggle />
         </header>
 
         <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -151,7 +145,7 @@ export function WorkbenchShell({ file, analysis, onReset }: { file: string; anal
                 </button>
               </div>
             )}
-            <div className="min-h-0 flex-1 overflow-auto p-4">
+            <div key={section} className="min-h-0 flex-1 animate-in overflow-auto p-4 duration-200 fade-in">
               {section === 'overview' && <Overview bench={bench} />}
               {section === 'topology' && <TopologyView bench={bench} />}
               {section === 'findings' && <Findings bench={bench} />}

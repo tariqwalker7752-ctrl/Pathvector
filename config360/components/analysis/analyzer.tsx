@@ -12,8 +12,15 @@ type State =
   | { status: 'working'; file: string }
   | { status: 'done'; file: string; analysis: Analysis };
 
+// The current analysis stays in memory while the user visits History or their account.
+let current: State | null = null;
+
 export function Analyzer() {
-  const [state, setState] = useState<State>({ status: 'idle' });
+  const [state, setStored] = useState<State>(() => current ?? { status: 'idle' });
+  const setState = (next: State) => {
+    current = next.status === 'done' ? next : null;
+    setStored(next);
+  };
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
