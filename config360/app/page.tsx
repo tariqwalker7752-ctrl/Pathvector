@@ -216,14 +216,14 @@ export default function Landing() {
 
       <footer className="border-t">
         <div className="page flex flex-wrap items-center justify-between gap-6 py-10 text-xs text-muted">
-          <a href={PATHVECTOR_URL} className="flex items-center gap-2 font-bold text-head">
+          <a href={PATHVECTOR_URL} className="flex min-h-6 items-center gap-2 font-bold text-head underline-offset-4 hover:underline">
             <Image src={asset("/logo.png")} alt="" width={20} height={20} unoptimized />
             PathVector
           </a>
           <span className="flex gap-6">
-            <a href="#checks" className="transition-colors hover:text-head">What it checks</a>
-            <a href="#how" className="transition-colors hover:text-head">How it works</a>
-            <Link href="/analyze" className="transition-colors hover:text-head">Analyze a file</Link>
+            <a href="#checks" className="inline-flex min-h-6 items-center transition-colors hover:text-head">What it checks</a>
+            <a href="#how" className="inline-flex min-h-6 items-center transition-colors hover:text-head">How it works</a>
+            <Link href="/analyze" className="inline-flex min-h-6 items-center transition-colors hover:text-head">Analyze a file</Link>
           </span>
           <span>VE (Virtual Edition) · Config 360 engine</span>
         </div>

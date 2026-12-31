@@ -20,7 +20,7 @@ export function WorkbenchShot() {
       alt="The workbench with the sample analyzed"
       width={1280}
       height={800}
-      className="mx-auto block w-full max-w-[1480px] border-y"
+      className="mx-auto block h-[26rem] w-full max-w-[1480px] border-y object-cover object-left-top sm:h-auto"
       loading="lazy"
       unoptimized
     />

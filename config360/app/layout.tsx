@@ -8,7 +8,7 @@ const sans = IBM_Plex_Sans({ variable: "--font-plex-sans", subsets: ["latin"], w
 const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 const DESCRIPTION =
-  "Open a Packet Tracer file and PathVector VE finds misconfigurations and security gaps in each Cisco IOS device, with the evidence lines and the fix. It runs in your browser.";
+  "Open a Packet Tracer file and PathVector VE finds Cisco IOS misconfigurations and security gaps, with evidence lines and fixes, in your browser.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

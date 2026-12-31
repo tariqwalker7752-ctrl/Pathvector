@@ -33,7 +33,8 @@ export function History() {
     <main id="main" className="page flex-1 py-10">
       <h1 className="text-h1 text-head">History</h1>
       <p className="mt-2 rounded-md border border-med bg-surface p-3 text-xs text-med-text">
-        Example data. Saving analyses needs accounts, which are not built yet. Nothing you analyze is stored.
+        Example data. Saving analyses needs accounts, which are not built yet. Nothing you analyze is stored.{' '}
+        <Link href="/analyze?sample=1" className="font-medium text-link underline underline-offset-4">Open the sample analysis</Link>
       </p>
 
       <section className="mt-8">
@@ -61,15 +62,15 @@ export function History() {
         <p className="text-xs text-muted">Pick two to compare.</p>
         <ul className="mt-3 divide-y rounded-lg border">
           {EXAMPLES.map((e) => (
-            <li key={e.id} className="flex flex-wrap items-center gap-3 p-3">
-              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-                <input type="checkbox" className="size-4" checked={picked.includes(e.id)} onChange={() => pick(e.id)} />
+            <li key={e.id} className="flex transition-colors hover:bg-surface">
+              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 p-3">
+                <input type="checkbox" className="size-6 shrink-0" checked={picked.includes(e.id)} onChange={() => pick(e.id)} />
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-head">{e.file}</span>
-                  <span className="font-mono text-xs text-muted">{e.date} · health {e.health} · security {e.security}</span>
+                  <span className="block font-mono text-xs text-muted">{e.date}</span>
+                  <span className="block font-mono text-xs text-muted">health {e.health} · security {e.security}</span>
                 </span>
               </label>
-              <Link href="/analyze?sample=1" className="text-xs font-medium text-link underline underline-offset-4">Open the sample instead</Link>
             </li>
           ))}
         </ul>

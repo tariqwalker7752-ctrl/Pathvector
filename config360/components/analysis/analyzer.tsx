@@ -91,11 +91,11 @@ export function Analyzer() {
           </p>
         ) : (
           <>
-            <p className="text-head">Drop a Packet Tracer file here</p>
+            <p className="text-h3 text-head">Drop a .pkt or .pka file here</p>
             <Button size="lg" className="mt-4" onClick={() => input.current?.click()}>
               Choose file
             </Button>
-            <Button size="lg" variant="ghost" className="mt-4 ml-3" onClick={() => void openSample()}>
+            <Button size="lg" variant="ghost" className="mt-4 ml-3 border-muted" onClick={() => void openSample()}>
               Try a sample
             </Button>
             <input

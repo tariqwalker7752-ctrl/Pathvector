@@ -33,7 +33,8 @@ function AppLink({ href, current, children }: { href: string; current: boolean; 
 
 export function SiteHeader() {
   const path = usePathname();
-  const inApp = path !== "/";
+  // Listed by name, so the prerendered 404 and the browser agree on which navigation to draw.
+  const inApp = ["/analyze", "/history", "/profile", "/settings", "/login", "/signup"].includes(path);
   return (
     <header data-site-header className="border-b print:hidden">
       <div className="page flex h-16 items-center justify-between gap-4">
@@ -43,7 +44,7 @@ export function SiteHeader() {
             <span className="hidden underline decoration-transparent min-[420px]:inline underline-offset-4 transition-colors group-hover:decoration-accent-shape">PathVector</span>
           </a>
           <span aria-hidden className="h-5 w-px bg-edge" />
-          <Link href="/" className="flex h-11 items-center gap-2 whitespace-nowrap">
+          <Link href="/" className="min-w-6 transition-opacity hover:opacity-70 flex h-11 items-center gap-2 whitespace-nowrap">
             <span className="text-cyan light:text-head">VE</span>
             <span className="overline-label hidden sm:inline">Virtual Edition</span>
           </Link>
