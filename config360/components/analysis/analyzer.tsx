@@ -6,9 +6,10 @@ import type { Analysis } from '@/engine/analyze';
 import { WorkbenchShell } from './workbench';
 import type { WorkerReply } from './worker';
 import { asset } from '@/lib/site';
+import { PROBLEMS, type Problem } from './problems';
 
 type State =
-  | { status: 'idle'; error?: string }
+  | { status: 'idle'; error?: { problem: Problem; detail?: string; file?: string } }
   | { status: 'working'; file: string }
   | { status: 'done'; file: string; analysis: Analysis };
 
@@ -27,7 +28,7 @@ export function Analyzer() {
   async function open(file: File | undefined) {
     if (!file) return;
     if (!/\.pk[ta]$/i.test(file.name)) {
-      setState({ status: 'idle', error: 'Choose a Packet Tracer file (.pkt or .pka).' });
+      setState({ status: 'idle', error: { problem: 'format', file: file.name } });
       return;
     }
     setState({ status: 'working', file: file.name });
@@ -37,8 +38,8 @@ export function Analyzer() {
       setState(next);
     };
     worker.onmessage = ({ data }: MessageEvent<WorkerReply>) =>
-      finish(data.ok ? { status: 'done', file: file.name, analysis: data.analysis } : { status: 'idle', error: data.error });
-    worker.onerror = () => finish({ status: 'idle', error: 'The analyzer stopped unexpectedly.' });
+      finish(data.ok ? { status: 'done', file: file.name, analysis: data.analysis } : { status: 'idle', error: { problem: data.problem, detail: data.detail, file: file.name } });
+    worker.onerror = () => finish({ status: 'idle', error: { problem: 'failed', file: file.name } });
     const buffer = await file.arrayBuffer();
     worker.postMessage(buffer, [buffer]);
   }
@@ -49,7 +50,7 @@ export function Analyzer() {
       if (!response.ok) throw new Error();
       await open(new File([await response.arrayBuffer()], 'sample-network.pkt'));
     } catch {
-      setState({ status: 'idle', error: 'The sample could not be loaded. Try again, or choose your own file.' });
+      setState({ status: 'idle', error: { problem: 'failed', detail: 'The sample could not be loaded.' } });
     }
   }
 
@@ -111,9 +112,15 @@ export function Analyzer() {
         )}
       </div>
       {state.status === 'idle' && state.error && (
-        <p role="alert" className="mt-4 rounded-md border border-crit bg-surface p-3 text-crit-text">
-          {state.error}
-        </p>
+        <div role="alert" className="mt-4 animate-in rounded-lg border border-crit bg-surface p-4 duration-200 fade-in">
+          {state.error.file && <p className="font-mono text-xs break-all text-muted">{state.error.file}</p>}
+          <h2 className="mt-1 text-h3 text-head">{PROBLEMS[state.error.problem].title}</h2>
+          <p className="mt-1">{PROBLEMS[state.error.problem].reason}</p>
+          {state.error.detail && <p className="mt-2 text-xs text-muted">{state.error.detail}</p>}
+          <Button size="sm" variant="ghost" className="mt-3" onClick={() => input.current?.click()}>
+            Try another file
+          </Button>
+        </div>
       )}
       <p className="mt-4 text-center text-xs text-muted">Your config file never leaves your browser. The optional AI brief sends only the masked findings, if you enable it.</p>
 

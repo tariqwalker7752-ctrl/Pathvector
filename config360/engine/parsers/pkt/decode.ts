@@ -46,7 +46,14 @@ export interface PktFile {
   warnings: string[];
 }
 
-export class PktError extends Error {}
+/** Why a file was refused, so the app can say what to do about it. */
+export type PktProblem = 'unreadable' | 'empty' | 'answer-only';
+
+export class PktError extends Error {
+  constructor(message: string, readonly problem: PktProblem = 'unreadable', options?: ErrorOptions) {
+    super(message, options);
+  }
+}
 
 function xmlBytes(data: Uint8Array): Uint8Array {
   // Packet Tracer 6.1 and earlier: a plain ZIP around the XML.
@@ -133,7 +140,7 @@ export function decodePacketTracer(data: Uint8Array): PktFile {
   try {
     root = parseXml(xmlBytes(data));
   } catch (cause) {
-    throw new PktError(`Unable to read this Packet Tracer file. ${cause instanceof Error ? cause.message : ''}`.trim(), { cause });
+    throw new PktError(`Unable to read this Packet Tracer file. ${cause instanceof Error ? cause.message : ''}`.trim(), 'unreadable', { cause });
   }
 
   const activity = root.tag === 'PACKETTRACER5_ACTIVITY';
@@ -147,10 +154,16 @@ export function decodePacketTracer(data: Uint8Array): PktFile {
 
   // An activity with an unexpected layout could put the answer anywhere: refuse.
   if (activity && networks.length !== 3) {
-    throw new PktError(`This activity file holds ${networks.length} networks instead of 3, so your own work cannot be told apart from the answer. It was not analyzed.`);
+    throw new PktError(`This activity file holds ${networks.length} networks instead of 3, so your own work cannot be told apart from the answer. It was not analyzed.`, 'answer-only');
   }
   const selected = copies[0];
-  if (!selected || selected.devices.length === 0) throw new PktError('No devices found in this Packet Tracer file.');
+  if (!selected || selected.devices.length === 0) {
+    // Devices only in the other copies means the user has no work of their own to analyze.
+    if (copies.some((c) => c.devices.length > 0)) {
+      throw new PktError('Only the starting or answer network in this activity has devices, and those are never analyzed as your work.', 'answer-only');
+    }
+    throw new PktError('No devices found in this Packet Tracer file.', 'empty');
+  }
 
   const warnings: string[] = [];
   if (activity) {
